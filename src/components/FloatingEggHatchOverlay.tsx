@@ -14,6 +14,7 @@ import {
   GoldTrophyIcon,
   PetCritterSprite,
   RainbowMagicEggIcon,
+  RobuxIcon,
   SecretSilhouetteIcon,
   SixHatchIcon,
   TrashBinIcon,
@@ -147,9 +148,9 @@ export const FloatingEggHatchOverlay: React.FC<FloatingEggHatchOverlayProps> = (
             </span>
           ) : (
             <>
-              <GoldTrophyIcon className="w-3 h-3 shrink-0" />
+              <RobuxIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="font-display font-extrabold text-[10px] sm:text-[11px] text-white hud-text-stroke-sm leading-none tabular-nums">
-                {pass.winCost}
+                {pass.robuxCost.toLocaleString()}
               </span>
             </>
           )}

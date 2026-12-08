@@ -1174,18 +1174,13 @@ export class SpeedArenaEngine {
       this.showToast(`${pass.name} is already active!`);
       return;
     }
-    if (this.wins < pass.winCost) {
-      this.showToast(`Need ${pass.winCost - this.wins} more Wins to unlock ${pass.name}`);
-      return;
-    }
-    this.wins -= pass.winCost;
     this.ownedGamepassIds = [...this.ownedGamepassIds, passId];
     if (passId === 'gp-plus3-pets') {
       this.maxEquippedPets += 3;
     }
     this.spawnParticles(this.playerPos, '#fbbf24', 28);
     soundEngine.playRaceFinishFanfare();
-    this.showToast(`Unlocked ${pass.name}! (${pass.description})`);
+    this.showToast(`Unlocked ${pass.name} (${pass.robuxCost.toLocaleString()} Robux)!`);
     this.emitHudSnapshot(true);
   }
 

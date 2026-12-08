@@ -30,6 +30,7 @@ import {
   PetCritterSprite,
   PlusPetsBadgeIcon,
   RainbowMagicEggIcon,
+  RobuxIcon,
   SecretSilhouetteIcon,
   ShopBasketIcon,
   SixHatchIcon,
@@ -319,14 +320,6 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           setSearchQuery('');
           onClose();
         }}
-        headerControls={
-          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
-            <GoldTrophyIcon className="w-5 h-5" />
-            <span className="font-display font-extrabold text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
-              {hud.wins.toLocaleString()} Wins
-            </span>
-          </div>
-        }
         footer={
           <>
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
@@ -342,7 +335,6 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 pb-2" data-testid="shop-gamepass-grid">
           {filteredGamepasses.map((pass) => {
             const owned = hud.ownedGamepassIds.includes(pass.id);
-            const canAfford = hud.wins >= pass.winCost;
             return (
               <button
                 key={pass.id}
@@ -383,17 +375,15 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                   className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl border-[2.5px] border-slate-950 px-3 py-1 font-display font-extrabold text-xs sm:text-sm tabular-nums shadow-[0_2px_0_#090e1a] ${
                     owned
                       ? 'bg-lime-500 text-white hud-text-stroke-sm'
-                      : canAfford
-                        ? 'bg-white text-amber-400 hud-text-stroke-sm'
-                        : 'bg-slate-900/70 text-slate-200'
+                      : 'bg-white text-emerald-500 hud-text-stroke-sm'
                   }`}
                 >
                   {owned ? (
                     <span>Owned</span>
                   ) : (
                     <>
-                      <GoldTrophyIcon className="w-4 h-4 shrink-0" />
-                      <span>{pass.winCost} Wins</span>
+                      <RobuxIcon className="w-4 h-4 shrink-0" />
+                      <span>{pass.robuxCost.toLocaleString()}</span>
                     </>
                   )}
                 </div>

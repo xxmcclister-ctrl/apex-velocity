@@ -5,57 +5,211 @@ interface IconProps {
 }
 
 export const TreadmillBeltIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <rect x="6" y="24" width="36" height="12" rx="6" fill="#1e293b" stroke="#090e1a" strokeWidth="3" />
-    <path d="M14 30h20" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
-    <path d="M32 24V12l7-2" stroke="#facc15" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M23 9l-5 9h6l-3 7 8-10h-6l3-6z" fill="#fde047" stroke="#090e1a" strokeWidth="2.2" strokeLinejoin="round" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Isometric Treadmill Base & Deck */}
+    <path
+      d="M8 42l22-14 26 9-22 16-26-11z"
+      fill="#1e293b"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8 42v6l26 11 22-16v-6l-22 16-26-11z"
+      fill="#0f172a"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Glowing cyan deck trim */}
+    <path d="M10 44l24 10 20-14" stroke="#38bdf8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Speed chevrons on belt */}
+    <path d="M23 41l6-1-1 5" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M31 36l6-1-1 5" stroke="#38bdf8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Upright arms & console */}
+    <path d="M40 33V16l10 4v17" stroke="#000000" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M40 33V16l10 4v17" stroke="#facc15" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M35 12l16 5-3 9-16-5 3-9z"
+      fill="#facc15"
+      stroke="#000000"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <path d="M38 15l9 3-1.5 4.5-9-3 1.5-4.5z" fill="#0f172a" />
+    <path d="M39 18l5 1.7" stroke="#22d3ee" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 );
 
 export const CompanionPupIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <path d="M12 18l-2-9 9 5M36 18l2-9-9 5" fill="#fb923c" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
-    <rect x="10" y="14" width="28" height="24" rx="8" fill="#fdba74" stroke="#090e1a" strokeWidth="3" />
-    <circle cx="19" cy="24" r="3.4" fill="#090e1a" />
-    <circle cx="29" cy="24" r="3.4" fill="#090e1a" />
-    <circle cx="18" cy="23" r="1.1" fill="#ffffff" />
-    <circle cx="28" cy="23" r="1.1" fill="#ffffff" />
-    <ellipse cx="24" cy="29.5" rx="3" ry="2" fill="#090e1a" />
-    <path d="M21 32.5c1.5 1.8 4.5 1.8 6 0" stroke="#090e1a" strokeWidth="2.4" strokeLinecap="round" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Back & Front Ears */}
+    <path d="M18 22l2-13 11 9z" fill="#9ca3af" stroke="#000000" strokeWidth="3.2" strokeLinejoin="round" />
+    <path d="M21 20l1-6.5 5.5 4.5z" fill="#f9a8d4" />
+    <path d="M33 19l5-12 7 12z" fill="#9ca3af" stroke="#000000" strokeWidth="3.2" strokeLinejoin="round" />
+    <path d="M36 18l2.5-6.5 3.5 6.5z" fill="#f9a8d4" />
+
+    {/* 3D Isometric Cube Cat Body */}
+    {/* Top face */}
+    <path
+      d="M15 24l15-7 19 6-14 8-20-7z"
+      fill="#b4bcc8"
+      stroke="#000000"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    {/* Right shaded side */}
+    <path
+      d="M35 31l14-8-2 22-13 9 1-23z"
+      fill="#6b7280"
+      stroke="#000000"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    {/* Front face */}
+    <path
+      d="M13 24l22 7-1 23-20-8-1-22z"
+      fill="#9aa3b2"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+
+    {/* Cute cheek tufts */}
+    <path d="M12 37l-3-2 2-3M35 42l3-1-1-3" stroke="#000000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+
+    {/* Big Glossy Eyes */}
+    <ellipse cx="19.5" cy="37" rx="4.2" ry="4.8" fill="#090e1a" stroke="#000000" strokeWidth="1.5" />
+    <circle cx="18.2" cy="35.3" r="1.8" fill="#ffffff" />
+    <circle cx="21" cy="39" r="0.8" fill="#ffffff" />
+
+    <ellipse cx="29" cy="39.5" rx="4.2" ry="4.8" fill="#090e1a" stroke="#000000" strokeWidth="1.5" />
+    <circle cx="27.7" cy="37.8" r="1.8" fill="#ffffff" />
+    <circle cx="30.5" cy="41.5" r="0.8" fill="#ffffff" />
+
+    {/* Tiny cat mouth + whiskers */}
+    <path d="M21.5 43.2c1 1.2 2.2 1 2.7-.2.5 1.2 1.7 1.4 2.7.2" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M14 40l-3 0.5M14 42.5l-3 1.5M33 45l3 1M33 47.5l3 1.5" stroke="#000000" strokeWidth="1.7" strokeLinecap="round" />
   </svg>
 );
 
 export const TrackHighwayIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <path d="M13 40L19 10h10l6 30H13z" fill="#2563eb" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
-    <path d="M24 14v24" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeDasharray="4 4" />
-    <rect x="10" y="7" width="28" height="7" rx="2" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" />
-    <rect x="15" y="7" width="6" height="7" fill="#090e1a" />
-    <rect x="27" y="7" width="6" height="7" fill="#090e1a" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Isometric Sprint Highway */}
+    <path
+      d="M11 49L25 17h15l13 32H11z"
+      fill="#2563eb"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Red-and-white racing curbs */}
+    <path d="M11 49l14-32h4L16 49h-5z" fill="#ef4444" stroke="#000000" strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M53 49L40 17h-4l12 32h5z" fill="#ef4444" stroke="#000000" strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M17 36l2.5-6M45 36l-2.5-6" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+    {/* Center lane dashes */}
+    <path d="M32 23v6M32 34v7M32 45v3" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+    {/* Checkered Finish Arch */}
+    <path d="M15 24V12M49 24V12" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
+    <path d="M15 24V12M49 24V12" stroke="#facc15" strokeWidth="2.8" strokeLinecap="round" />
+    <rect x="13" y="9" width="38" height="10" rx="2.5" fill="#f8fafc" stroke="#000000" strokeWidth="3" />
+    <rect x="15" y="10" width="6" height="4" fill="#000000" />
+    <rect x="27" y="10" width="6" height="4" fill="#000000" />
+    <rect x="39" y="10" width="6" height="4" fill="#000000" />
+    <rect x="21" y="14" width="6" height="4" fill="#000000" />
+    <rect x="33" y="14" width="6" height="4" fill="#000000" />
+    <rect x="45" y="14" width="5" height="4" fill="#000000" />
   </svg>
 );
 
 export const SpeedSneakerIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M7 29c0-2.5 2-4 5-4l7-9c1.5-2 4-2 5.5 0l3 4c2.5 3 6.5 4.5 11.5 5 2 .2 3 1.5 3 3.5V35H7v-6z"
-      fill="#0ea5e9"
-      stroke="#090e1a"
-      strokeWidth="3"
-      strokeLinejoin="round"
-    />
-    <path d="M7 33h35v4H7z" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" strokeLinejoin="round" />
-    <path d="M17 24l6 4" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <g transform="rotate(-18 32 32)">
+      {/* Blue Sneaker Upper */}
+      <path
+        d="M10 38c0-3 2.5-5 6.5-5.5l10-12.5c2-2.5 5.2-2.5 7.2.2l4 5.3c3.2 4 8.5 5.8 14.8 6.3 2.8.3 4.5 2 4.5 4.7V43H10v-5z"
+        fill="#006aff"
+        stroke="#000000"
+        strokeWidth="3.4"
+        strokeLinejoin="round"
+      />
+      {/* Top collar highlight */}
+      <path
+        d="M27.5 21.5c1.5-1.5 3.5-1.3 5 .6l3.5 4.7c-2.8 1.3-6.5 1-8.5-5.3z"
+        fill="#38bdf8"
+        opacity="0.85"
+      />
+      {/* Crisp white side panel */}
+      <path
+        d="M23 39l6.5-9.5 11.5 7-3.5 3.5H23z"
+        fill="#ffffff"
+        stroke="#000000"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      {/* White midsole */}
+      <path
+        d="M9 40.5h48c0 3-1.8 5-5 5H13.5c-2.8 0-4.5-1.8-4.5-5z"
+        fill="#f8fafc"
+        stroke="#000000"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      {/* Laces */}
+      <path d="M21 29.5l4.2 3M24.5 25.5l4.2 3" stroke="#000000" strokeWidth="2.8" strokeLinecap="round" />
+    </g>
   </svg>
 );
 
 export const AllyRunnerIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <circle cx="18" cy="14" r="5" fill="#fde047" stroke="#090e1a" strokeWidth="2.8" />
-    <rect x="12" y="20" width="12" height="14" rx="4" fill="#38bdf8" stroke="#090e1a" strokeWidth="2.8" />
-    <circle cx="31" cy="16" r="4.5" fill="#fed7aa" stroke="#090e1a" strokeWidth="2.8" />
-    <rect x="25" y="22" width="11" height="13" rx="4" fill="#f43f5e" stroke="#090e1a" strokeWidth="2.8" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <g transform="rotate(-6 32 32)">
+      {/* Raised Waving Left Arm */}
+      <path
+        d="M20 26L11 11l7-3 8 15"
+        fill="#fde047"
+        stroke="#000000"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      {/* Right Arm at Side */}
+      <path
+        d="M41 25l8 12-6 3-7-11"
+        fill="#eab308"
+        stroke="#000000"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      {/* Green Blocky Legs */}
+      <path d="M24 38l-3 17 9 1 3-17" fill="#65a30d" stroke="#000000" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M33 38l3 17 8-2-3-16" fill="#4d7c0f" stroke="#000000" strokeWidth="3" strokeLinejoin="round" />
+      {/* Blue Blocky Torso */}
+      <rect
+        x="21"
+        y="22"
+        width="20"
+        height="18"
+        rx="2"
+        fill="#2563eb"
+        stroke="#000000"
+        strokeWidth="3.2"
+      />
+      <path d="M36 22h5v18h-5z" fill="#1d4ed8" />
+      {/* Classic Yellow Roblox Head */}
+      <rect
+        x="24"
+        y="8"
+        width="14"
+        height="14"
+        rx="4"
+        fill="#fde047"
+        stroke="#000000"
+        strokeWidth="3"
+      />
+      <circle cx="28.8" cy="13.5" r="1.3" fill="#000000" />
+      <circle cx="33.8" cy="13.5" r="1.3" fill="#000000" />
+      <path d="M28.5 17.5c1.8 1.5 4.2 1.5 5.8 0" stroke="#000000" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
   </svg>
 );
 
@@ -263,16 +417,35 @@ export const PetCritterSprite: React.FC<{
 };
 
 export const IndexBookIcon: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* 3D Isometric Purple Index Book */}
+    {/* Pages & Bottom Rim */}
     <path
-      d="M11 10c0-2 1.8-3.5 4-3.5h21v29H15c-2.2 0-4 1.5-4 3.5V10z"
-      fill="#9333ea"
-      stroke="#090e1a"
+      d="M15 44l14-10 21 7-14 12-21-9z"
+      fill="#f8fafc"
+      stroke="#000000"
       strokeWidth="3"
       strokeLinejoin="round"
     />
-    <path d="M11 35.5h25v5.5H15c-2.2 0-4-1.5-4-3.5v-2z" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" strokeLinejoin="round" />
-    <path d="M24 14l2.4 5 5.4.7-4 3.8 1 5.4L24 26.3l-4.8 2.6 1-5.4-4-3.8 5.4-.7L24 14z" fill="#fde047" stroke="#090e1a" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M15 44v6l21 9 14-12v-6l-14 12-21-9z" fill="#cbd5e1" stroke="#000000" strokeWidth="3" strokeLinejoin="round" />
+    {/* Spine */}
+    <path d="M12 18l3 26 21 9-3-26-21-9z" fill="#6b21a8" stroke="#000000" strokeWidth="3" strokeLinejoin="round" />
+    {/* Top Hardcover */}
+    <path
+      d="M12 18l16-10 22 8-17 11-21-9z"
+      fill="#a855f7"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Gold Star Emblem on Cover */}
+    <path
+      d="M31 14l2.2 4.2 4.6.6-3.4 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.4-3.2 4.6-.6L31 14z"
+      fill="#fde047"
+      stroke="#000000"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -317,11 +490,56 @@ export const RunnerFaceAvatarIcon: React.FC<IconProps> = ({ className = 'w-8 h-8
 );
 
 export const ShopBasketIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <path d="M10 21h28l-3 18H13l-3-18z" fill="#f43f5e" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
-    <path d="M17 21l5-10M31 21l-5-10" stroke="#cbd5e1" strokeWidth="3.5" strokeLinecap="round" />
-    <path d="M17 21l5-10M31 21l-5-10" stroke="#090e1a" strokeWidth="1.2" strokeLinecap="round" />
-    <rect x="8" y="18" width="32" height="5" rx="2.5" fill="#fb7185" stroke="#090e1a" strokeWidth="2.8" />
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* 3D Isometric Red Shopping Basket */}
+    {/* Left Front Face */}
+    <path
+      d="M10 29l20 11 2 14-17-10-5-15z"
+      fill="#f43f5e"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Right Shaded Face */}
+    <path
+      d="M30 40l24-11-5 15-17 10-2-14z"
+      fill="#be123c"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Top Rim */}
+    <path
+      d="M8 26l23-10 25 10-26 13-22-13z"
+      fill="#fb7185"
+      stroke="#000000"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Deep Interior */}
+    <path
+      d="M15 26l16-7 17 7-18 9-15-9z"
+      fill="#881337"
+      stroke="#000000"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Chunky Silver/Slate Handle */}
+    <path
+      d="M19 25l8-14 21 5-6 13"
+      stroke="#000000"
+      strokeWidth="7.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M19 25l8-14 21 5-6 13"
+      stroke="#94a3b8"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M27 11l21 5" stroke="#e2e8f0" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 );
 
@@ -396,4 +614,24 @@ export const PlusPetsBadgeIcon: React.FC<IconProps> = ({ className = 'w-12 h-12'
   </svg>
 );
 
+export const RobuxIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    {/* Classic Roblox Robux Hexagon */}
+    <path
+      d="M24 5L40 14.2v19.6L24 43 8 33.8V14.2L24 5z"
+      fill="#f8fafc"
+      stroke="#090e1a"
+      strokeWidth="3.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M24 11.5L34.5 17.6v12.8L24 36.5 13.5 30.4V17.6L24 11.5z"
+      fill="none"
+      stroke="#090e1a"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <rect x="19.5" y="19.5" width="9" height="9" rx="1.5" fill="#090e1a" />
+  </svg>
+);
 

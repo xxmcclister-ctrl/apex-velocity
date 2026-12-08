@@ -27,7 +27,6 @@ import {
   ShopBasketIcon,
   SpeedSneakerIcon,
   TrackHighwayIcon,
-  TreadmillBeltIcon,
 } from './GameHudIcons';
 import { RaceTrackProgressBar } from './RaceTrackProgressBar';
 
@@ -246,8 +245,8 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
 
       {/* Middle Row: Left Arcade Feature Tiles & Right Speed/Wins Trackers */}
       <div className="flex items-center justify-between gap-2 my-auto">
-        {/* LEFT SIDE: Glossy Arcade Icon Tiles (No ! badges) */}
-        <div className="pointer-events-auto grid grid-cols-2 gap-1.5 sm:gap-2" data-testid="left-arcade-menu">
+        {/* LEFT SIDE: Glossy Arcade Icon Tiles */}
+        <div className="pointer-events-auto grid grid-cols-2 gap-x-2 gap-y-3 sm:gap-x-2.5 sm:gap-y-3.5" data-testid="left-arcade-menu">
           <button
             type="button"
             tabIndex={-1}
@@ -255,12 +254,12 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('pets');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-cyan-300 to-sky-500 ${
-              activePanel === 'pets' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] border-[3px] border-black flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] ${
+              activePanel === 'pets' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <CompanionPupIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
+            <CompanionPupIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-white hud-tile-label leading-none whitespace-nowrap pointer-events-none">
               Pets
             </span>
           </button>
@@ -272,32 +271,15 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('shop');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl p-[2.5px] bg-gradient-to-br from-rose-400 via-amber-300 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 cursor-pointer ${
-              activePanel === 'shop' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] p-[3px] sim-rainbow-border transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer ${
+              activePanel === 'shop' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-cyan-500 flex flex-col items-center justify-center">
-              <ShopBasketIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-              <span className="font-display font-extrabold text-[11px] sm:text-xs text-amber-200 hud-text-stroke-sm leading-none -mt-0.5">
-                Shop
-              </span>
+            <div className="w-full h-full rounded-[10px] bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] flex items-center justify-center">
+              <ShopBasketIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
             </div>
-          </button>
-
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              togglePanel('belts');
-            }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-sky-300 to-blue-500 ${
-              activePanel === 'belts' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
-            }`}
-          >
-            <TreadmillBeltIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
-              Belts
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-[#f8be3a] hud-tile-label leading-none whitespace-nowrap pointer-events-none">
+              Shop
             </span>
           </button>
 
@@ -308,12 +290,12 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('shoes');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-indigo-300 to-sky-500 ${
-              activePanel === 'shoes' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] border-[3px] border-black flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] ${
+              activePanel === 'shoes' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <SpeedSneakerIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
+            <SpeedSneakerIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-white hud-tile-label leading-none whitespace-nowrap pointer-events-none">
               Shoes
             </span>
           </button>
@@ -325,12 +307,12 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('allies');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-cyan-300 to-indigo-500 ${
-              activePanel === 'allies' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] border-[3px] border-black flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] ${
+              activePanel === 'allies' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <AllyRunnerIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
+            <AllyRunnerIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-white hud-tile-label leading-none whitespace-nowrap pointer-events-none">
               Partners
             </span>
           </button>
@@ -342,12 +324,12 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('track');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-teal-300 to-cyan-600 ${
-              activePanel === 'track' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] border-[3px] border-black flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] ${
+              activePanel === 'track' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <TrackHighwayIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
+            <TrackHighwayIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-white hud-tile-label leading-none whitespace-nowrap pointer-events-none">
               Track
             </span>
           </button>
@@ -359,12 +341,12 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               e.currentTarget.blur();
               togglePanel('index');
             }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-fuchsia-300 to-purple-600 ${
-              activePanel === 'index' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            className={`relative w-[60px] h-[60px] sm:w-[74px] sm:h-[74px] rounded-[13px] border-[3px] border-black flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] hover:brightness-105 active:scale-[0.97] cursor-pointer bg-gradient-to-b from-[#1de8ff] via-[#00c8ff] to-[#0086ff] ${
+              activePanel === 'index' ? 'ring-2 ring-white scale-[1.04]' : ''
             }`}
           >
-            <IndexBookIcon className="w-8 h-8 sm:w-9 sm:h-9 -mt-0.5" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none">
+            <IndexBookIcon className="w-11 h-11 sm:w-[54px] sm:h-[54px] -mt-2" />
+            <span className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 font-sans font-extrabold text-[13px] sm:text-[15px] text-white hud-tile-label leading-none whitespace-nowrap pointer-events-none">
               Index
             </span>
           </button>
@@ -377,8 +359,11 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              onClick={() => togglePanel('belts')}
-              aria-label="Open Belts"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                togglePanel('shop');
+              }}
+              aria-label="Open Shop"
               className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-lime-500 hover:bg-lime-400 border-2 border-slate-950 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[3]" />
@@ -400,7 +385,10 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              onClick={() => togglePanel('shop')}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                togglePanel('shop');
+              }}
               aria-label="Open Shop"
               className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-lime-500 hover:bg-lime-400 border-2 border-slate-950 flex items-center justify-center shrink-0 cursor-pointer"
             >
@@ -423,8 +411,11 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              onClick={() => togglePanel('pets')}
-              aria-label="Open Pets"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                togglePanel('shop');
+              }}
+              aria-label="Open Shop"
               className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-lime-500 hover:bg-lime-400 border-2 border-slate-950 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[3]" />

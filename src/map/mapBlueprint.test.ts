@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ARENA_CONSTANTS,
+  GAMEPASS_CATALOG,
+  PARTNER_STATIONS,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
@@ -19,7 +21,12 @@ test('map blueprint layout invariants pass with zero overlapping or ungrounded s
   assert.equal(result.valid, true, `Layout errors: ${result.errors.join('; ')}`);
   assert.equal(TREADMILL_STATIONS.length, 12);
   assert.equal(TREADMILL_STATIONS[0].requiredMph, 0);
-  assert.ok(Math.abs(ARENA_CONSTANTS.raceFinishZ - ARENA_CONSTANTS.raceStartZ) >= 5000);
+  assert.ok(Math.abs(ARENA_CONSTANTS.raceFinishZ - ARENA_CONSTANTS.raceStartZ) >= 26000);
+  assert.equal(ARENA_CONSTANTS.defaultMaxEquippedPets, 3);
+  assert.equal(ARENA_CONSTANTS.defaultMaxPetStorage, 50);
+  assert.equal(SHOE_UPGRADES.length, 4);
+  assert.equal(PARTNER_STATIONS.length, 3);
+  assert.ok(GAMEPASS_CATALOG.length >= 8);
   assert.ok(TRACK_MILESTONES.length >= 10);
   for (let i = 1; i < TRACK_MILESTONES.length; i++) {
     assert.ok(TRACK_MILESTONES[i].winReward > TRACK_MILESTONES[i - 1].winReward);
@@ -48,10 +55,11 @@ test('training gain and movement speed scale monotonically with tiers', () => {
   const starterGain = calculateTrainingGain(TREADMILL_STATIONS[0].mphPerSecond, 1, 1, 1);
   const apexGain = calculateTrainingGain(
     TREADMILL_STATIONS[11].mphPerSecond,
-    SHOE_UPGRADES[2].multiplier,
+    SHOE_UPGRADES[SHOE_UPGRADES.length - 1].multiplier,
     1.5,
     1
   );
+  assert.ok(ARENA_CONSTANTS.trackLengthStuds >= 26000);
   assert.ok(apexGain > starterGain * 100);
   assert.ok(calculateWorldMoveSpeed(200) > calculateWorldMoveSpeed(12));
   assert.equal(calculateTrainingGain(10, 1, 1, -1), 0);

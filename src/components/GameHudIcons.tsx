@@ -197,3 +197,94 @@ export const PetCritterSprite: React.FC<{ bodyColor?: string; crestColor?: strin
   </svg>
 );
 
+export const RunnerFaceAvatarIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <rect x="9" y="12" width="30" height="28" rx="6" fill="#fde68a" stroke="#090e1a" strokeWidth="3" />
+    <path d="M8 14c0-4 3-7 7-7h18c4 0 7 3 7 7v4H8v-4z" fill="#7c2d12" stroke="#090e1a" strokeWidth="2.8" />
+    <rect x="11" y="20" width="26" height="8" rx="3" fill="#38bdf8" stroke="#090e1a" strokeWidth="2.6" />
+    <path d="M15 23h6" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" />
+    <path d="M19 33c2.5 2 7.5 2 10 0" stroke="#090e1a" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const ShopBasketIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M10 21h28l-3 18H13l-3-18z" fill="#f43f5e" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M17 21l5-10M31 21l-5-10" stroke="#cbd5e1" strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M17 21l5-10M31 21l-5-10" stroke="#090e1a" strokeWidth="1.2" strokeLinecap="round" />
+    <rect x="8" y="18" width="32" height="5" rx="2.5" fill="#fb7185" stroke="#090e1a" strokeWidth="2.8" />
+  </svg>
+);
+
+export const CloverLuckIcon: React.FC<{ color?: string; className?: string }> = ({
+  color = '#22c55e',
+  className = 'w-12 h-12',
+}) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <circle cx="17" cy="17" r="7.5" fill={color} stroke="#090e1a" strokeWidth="2.8" />
+    <circle cx="31" cy="17" r="7.5" fill={color} stroke="#090e1a" strokeWidth="2.8" />
+    <circle cx="17" cy="29" r="7.5" fill={color} stroke="#090e1a" strokeWidth="2.8" />
+    <circle cx="31" cy="29" r="7.5" fill={color} stroke="#090e1a" strokeWidth="2.8" />
+    <path d="M24 31v11" stroke="#15803d" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="24" cy="23" r="3.5" fill="#dcfce7" />
+  </svg>
+);
+
+export const CrownVipIcon: React.FC<IconProps> = ({ className = 'w-12 h-12' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M7 35L9 16l9 8 6-12 6 12 9-8 2 19H7z"
+      fill="#fbbf24"
+      stroke="#090e1a"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <rect x="8" y="34" width="32" height="6" rx="2" fill="#f59e0b" stroke="#090e1a" strokeWidth="2.8" />
+    <circle cx="24" cy="12" r="2.8" fill="#38bdf8" stroke="#090e1a" strokeWidth="2" />
+    <circle cx="9" cy="15" r="2.4" fill="#f43f5e" stroke="#090e1a" strokeWidth="2" />
+    <circle cx="39" cy="15" r="2.4" fill="#f43f5e" stroke="#090e1a" strokeWidth="2" />
+  </svg>
+);
+
+export const DoubleWinsTrophyIcon: React.FC<IconProps> = ({ className = 'w-12 h-12' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M13 10h22v11c0 6-5 10-11 10s-11-4-11-10V10z" fill="#fbbf24" stroke="#090e1a" strokeWidth="3" />
+    <path d="M13 13H7c0 5 2 8 6 8M35 13h6c0 5-2 8-6 8" stroke="#090e1a" strokeWidth="3" strokeLinecap="round" />
+    <path d="M24 31v7M16 39h16" stroke="#090e1a" strokeWidth="3.2" strokeLinecap="round" />
+    <text x="24" y="24" textAnchor="middle" fill="#ffffff" stroke="#090e1a" strokeWidth="2.5" fontSize="12" fontWeight="900">
+      2X
+    </text>
+  </svg>
+);
+
+export const RainbowMagicEggIcon: React.FC<IconProps> = ({ className = 'w-12 h-12' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <defs>
+      <linearGradient id="magicEggGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fb7185" />
+        <stop offset="35%" stopColor="#fbbf24" />
+        <stop offset="70%" stopColor="#4ade80" />
+        <stop offset="100%" stopColor="#38bdf8" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M24 7c-7.5 0-13 11.5-13 21 0 7.5 5.5 13 13 13s13-5.5 13-13c0-9.5-5.5-21-13-21z"
+      fill="url(#magicEggGrad)"
+      stroke="#090e1a"
+      strokeWidth="3"
+    />
+    <path d="M19 16c-1.5 2-2.5 5-2.5 8" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+  </svg>
+);
+
+export const PlusPetsBadgeIcon: React.FC<IconProps> = ({ className = 'w-12 h-12' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M12 18l-2-9 9 5M36 18l2-9-9 5" fill="#94a3b8" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <rect x="10" y="14" width="28" height="24" rx="7" fill="#cbd5e1" stroke="#090e1a" strokeWidth="3" />
+    <circle cx="19" cy="24" r="3" fill="#090e1a" />
+    <circle cx="29" cy="24" r="3" fill="#090e1a" />
+    <path d="M21 31c1.5 1.5 4.5 1.5 6 0" stroke="#090e1a" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);
+
+

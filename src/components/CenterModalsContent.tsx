@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Check, Lock, Plus, Search } from 'lucide-react';
 import {
   EGG_STATIONS,
+  GAMEPASS_CATALOG,
+  GamepassItem,
   PARTNER_STATIONS,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
@@ -13,11 +15,17 @@ import {
   AutoTrainShoeIcon,
   BoxStorageIcon,
   CheckeredFlagIcon,
+  CloverLuckIcon,
+  CrownVipIcon,
+  DoubleWinsTrophyIcon,
   EggHatchIcon,
   GoldTrophyIcon,
   PadlockIcon,
   PawSlotIcon,
   PetCritterSprite,
+  PlusPetsBadgeIcon,
+  RainbowMagicEggIcon,
+  ShopBasketIcon,
   SortArrowIcon,
   SpeedSneakerIcon,
   TrashBinIcon,
@@ -25,7 +33,7 @@ import {
 } from './GameHudIcons';
 import { SimulatorModalShell } from './SimulatorModalShell';
 
-export type CenterPanelKey = 'belts' | 'pets' | 'track' | 'shoes' | 'allies' | null;
+export type CenterPanelKey = 'belts' | 'pets' | 'track' | 'shoes' | 'allies' | 'shop' | null;
 
 interface CenterModalsContentProps {
   activePanel: CenterPanelKey;
@@ -45,6 +53,7 @@ interface CenterModalsContentProps {
   onUpgradePetSlots: () => void;
   onUpgradePetStorage: () => void;
   onRecruitPartner: (id: string) => void;
+  onBuyGamepass: (passId: string) => void;
 }
 
 const BELT_GRADIENTS = [
@@ -61,6 +70,27 @@ const BELT_GRADIENTS = [
   'from-violet-400 to-purple-600',
   'from-amber-300 to-orange-500',
 ];
+
+function renderGamepassIcon(iconType: GamepassItem['iconType']) {
+  switch (iconType) {
+    case 'speed':
+      return <SpeedSneakerIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'wins':
+      return <DoubleWinsTrophyIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'lucky':
+      return <CloverLuckIcon color="#4ade80" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'extra-lucky':
+      return <CloverLuckIcon color="#38bdf8" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'ultra-lucky':
+      return <CloverLuckIcon color="#e879f9" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'vip':
+      return <CrownVipIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'pets':
+      return <PlusPetsBadgeIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'magic':
+      return <RainbowMagicEggIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+  }
+}
 
 export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
   activePanel,
@@ -80,6 +110,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
   onUpgradePetSlots,
   onUpgradePetStorage,
   onRecruitPartner,
+  onBuyGamepass,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [petMode, setPetMode] = useState<'equip' | 'lock' | 'delete'>('equip');
@@ -120,6 +151,17 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
     [normalizedQuery]
   );
 
+  const filteredGamepasses = useMemo(
+    () =>
+      GAMEPASS_CATALOG.filter((g) =>
+        normalizedQuery
+          ? g.name.toLowerCase().includes(normalizedQuery) ||
+            g.description.toLowerCase().includes(normalizedQuery)
+          : true
+      ),
+    [normalizedQuery]
+  );
+
   const filteredMilestones = useMemo(
     () =>
       TRACK_MILESTONES.filter((m) =>
@@ -143,6 +185,103 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
       />
     </label>
   );
+
+  if (activePanel === 'shop') {
+    return (
+      <SimulatorModalShell
+        open
+        title="Shop"
+        titleId="sim-shop-title"
+        maxWidthClass="max-w-3xl"
+        onClose={() => {
+          setSearchQuery('');
+          onClose();
+        }}
+        headerControls={
+          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
+            <GoldTrophyIcon className="w-5 h-5" />
+            <span className="font-display font-extrabold text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
+              {hud.wins.toLocaleString()} Wins
+            </span>
+          </div>
+        }
+        footer={
+          <>
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
+              <ShopBasketIcon className="w-5 h-5" />
+              <span>
+                {hud.ownedGamepassIds.length}/{GAMEPASS_CATALOG.length} Gamepasses
+              </span>
+            </div>
+            {SearchInputPill}
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 pb-2" data-testid="shop-gamepass-grid">
+          {filteredGamepasses.map((pass) => {
+            const owned = hud.ownedGamepassIds.includes(pass.id);
+            const canAfford = hud.wins >= pass.winCost;
+            return (
+              <button
+                key={pass.id}
+                type="button"
+                onClick={() => onBuyGamepass(pass.id)}
+                className={`relative overflow-hidden rounded-2xl border-[3px] border-slate-950 shadow-[0_4px_0_#090e1a] bg-gradient-to-b ${pass.gradient} p-3 flex flex-col items-center justify-between min-h-[155px] sm:min-h-[168px] cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5 ${
+                  owned ? 'ring-2 ring-lime-300' : ''
+                }`}
+              >
+                {/* Radial Sunburst Backdrop */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-20"
+                  style={{
+                    backgroundImage:
+                      'repeating-conic-gradient(from 0deg, #ffffff 0deg 15deg, transparent 15deg 30deg)',
+                  }}
+                />
+
+                {owned && (
+                  <span className="absolute top-2 left-2 z-10 w-6 h-6 rounded-md bg-lime-500 border-2 border-slate-950 flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white stroke-[4]" />
+                  </span>
+                )}
+
+                <div className="relative z-10 font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm leading-tight text-center">
+                  {pass.name}
+                </div>
+
+                <div className="relative z-10 flex items-center justify-center gap-2 my-1">
+                  {renderGamepassIcon(pass.iconType)}
+                  <p className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm text-left leading-snug max-w-[105px]">
+                    {pass.description}
+                  </p>
+                </div>
+
+                <div
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl border-[2.5px] border-slate-950 px-3 py-1 font-display font-extrabold text-xs sm:text-sm tabular-nums shadow-[0_2px_0_#090e1a] ${
+                    owned
+                      ? 'bg-lime-500 text-white hud-text-stroke-sm'
+                      : canAfford
+                        ? 'bg-white text-amber-400 hud-text-stroke-sm'
+                        : 'bg-slate-900/70 text-slate-200'
+                  }`}
+                >
+                  {owned ? (
+                    <span>Owned</span>
+                  ) : (
+                    <>
+                      <GoldTrophyIcon className="w-4 h-4 shrink-0" />
+                      <span>{pass.winCost} Wins</span>
+                    </>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </SimulatorModalShell>
+    );
+  }
 
   if (activePanel === 'pets') {
     return (
@@ -349,7 +488,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
               </p>
               <p className="text-xs font-semibold text-slate-600 mt-1">
                 {hud.ownedPets.length === 0
-                  ? 'Earn Wins on the 5,200-Stud Track, then hatch an Egg below!'
+                  ? 'Earn Wins on the 26,000-Stud Track, then hatch an Egg below!'
                   : 'Try another pet name or clear the search box.'}
               </p>
             </div>
@@ -460,7 +599,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                     {tm.name}
                   </div>
                   <div className="font-display font-extrabold text-xs text-amber-200 hud-text-stroke-sm tabular-nums mt-0.5">
-                    {locked ? `${tm.requiredMph} MPH` : `+${tm.mphPerSecond}/s`}
+                    {locked ? `${tm.requiredMph.toLocaleString()} MPH` : `+${tm.mphPerSecond}/s`}
                   </div>
                 </div>
               </button>
@@ -507,22 +646,24 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 pb-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-2">
           {filteredShoes.map((shoe) => {
             const owned = hud.ownedShoeIds.includes(shoe.id);
             const equipped = hud.equippedShoeId === shoe.id;
             const grad =
-              shoe.tier === 3
-                ? 'from-amber-300 to-orange-500'
-                : shoe.tier === 2
-                  ? 'from-emerald-300 to-green-500'
-                  : 'from-cyan-300 to-sky-500';
+              shoe.tier === 4
+                ? 'from-amber-300 via-orange-400 to-rose-500'
+                : shoe.tier === 3
+                  ? 'from-rose-400 to-red-600'
+                  : shoe.tier === 2
+                    ? 'from-emerald-300 to-green-500'
+                    : 'from-cyan-300 to-sky-500';
             return (
               <button
                 key={shoe.id}
                 type="button"
                 onClick={() => onSelectShoe(shoe.id)}
-                className={`relative rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b ${grad} p-4 flex flex-col items-center justify-between min-h-[140px] cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5 ${
+                className={`relative rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b ${grad} p-3 flex flex-col items-center justify-between min-h-[142px] cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5 ${
                   equipped ? 'ring-2 ring-lime-300' : ''
                 }`}
               >
@@ -531,12 +672,12 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                     <Check className="w-4 h-4 text-white stroke-[4]" />
                   </span>
                 )}
-                <SpeedSneakerIcon className="w-14 h-14 mt-1" />
+                <SpeedSneakerIcon className="w-12 h-12 mt-1" />
                 <div className="w-full text-center mt-2">
-                  <div className="font-display font-extrabold text-sm text-white hud-text-stroke-sm">
+                  <div className="font-display font-extrabold text-xs sm:text-sm text-white hud-text-stroke-sm">
                     {shoe.name}
                   </div>
-                  <div className="font-display font-extrabold text-base text-amber-200 hud-text-stroke-sm tabular-nums mt-0.5">
+                  <div className="font-display font-extrabold text-xs sm:text-sm text-amber-200 hud-text-stroke-sm tabular-nums mt-0.5">
                     {equipped
                       ? `Equipped · x${shoe.multiplier}`
                       : owned
@@ -579,32 +720,45 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-2">
-          {filteredAllies.map((partner, idx) => (
-            <button
-              key={partner.id}
-              type="button"
-              onClick={() => onRecruitPartner(partner.id)}
-              className={`relative rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b ${
-                idx === 0 ? 'from-cyan-300 to-blue-500' : 'from-amber-300 to-rose-500'
-              } p-4 flex items-center justify-between gap-3 cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5`}
-            >
-              <div className="flex items-center gap-3">
-                <AllyRunnerIcon className="w-12 h-12 shrink-0" />
-                <div className="text-left">
-                  <div className="font-display font-extrabold text-base text-white hud-text-stroke-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 pb-2">
+          {filteredAllies.map((partner, idx) => {
+            const owned = hud.ownedPartnerIds.includes(partner.id);
+            const equipped = hud.equippedPartnerId === partner.id;
+            const grad =
+              idx === 0
+                ? 'from-cyan-300 to-blue-500'
+                : idx === 1
+                  ? 'from-amber-300 to-orange-500'
+                  : 'from-fuchsia-400 to-rose-500';
+            return (
+              <button
+                key={partner.id}
+                type="button"
+                onClick={() => onRecruitPartner(partner.id)}
+                className={`relative rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b ${grad} p-3.5 flex flex-col items-center justify-between gap-2 min-h-[146px] cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5 ${
+                  equipped ? 'ring-2 ring-lime-300' : ''
+                }`}
+              >
+                {equipped && (
+                  <span className="absolute top-2 left-2 w-6 h-6 rounded-md bg-lime-500 border-2 border-slate-950 flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white stroke-[4]" />
+                  </span>
+                )}
+                <AllyRunnerIcon className="w-12 h-12 shrink-0 mt-1" />
+                <div className="text-center">
+                  <div className="font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm">
                     {partner.name}
                   </div>
-                  <div className="font-display font-bold text-xs text-slate-900 bg-white/85 rounded-md px-2 py-0.5 inline-block mt-1">
-                    Speed Multiplier x{partner.bonusMultiplier}
+                  <div className="font-display font-bold text-[11px] text-slate-900 bg-white/90 rounded-md px-2 py-0.5 inline-block mt-1">
+                    x{partner.bonusMultiplier} Treadmill Gain
                   </div>
                 </div>
-              </div>
-              <div className="font-display font-extrabold text-lg text-amber-200 hud-text-stroke-sm tabular-nums shrink-0">
-                {partner.winCost}W
-              </div>
-            </button>
-          ))}
+                <div className="font-display font-extrabold text-sm sm:text-base text-amber-200 hud-text-stroke-sm tabular-nums">
+                  {equipped ? 'Equipped' : owned ? 'Equip' : `${partner.winCost}W`}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </SimulatorModalShell>
     );
@@ -625,7 +779,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
           <GoldTrophyIcon className="w-5 h-5" />
           <span className="font-display font-extrabold text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
-            +{totalLapWins}W / 5,200 Studs
+            +{totalLapWins}W / 26,000 Studs
           </span>
         </div>
       }

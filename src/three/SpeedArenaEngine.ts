@@ -5,6 +5,7 @@ import { soundEngine } from '../audio/soundEngine';
 import {
   ARENA_CONSTANTS,
   EGG_STATIONS,
+  GAMEPASS_CATALOG,
   InteractiveZone,
   PARTNER_STATIONS,
   SHOE_UPGRADES,
@@ -55,6 +56,9 @@ export interface HudSnapshot {
   maxPetStorage: number;
   partnerCount: number;
   partnerBonusMultiplier: number;
+  equippedPartnerId: string | null;
+  ownedPartnerIds: string[];
+  ownedGamepassIds: string[];
   activeTreadmillName: string | null;
   nearestZone: InteractiveZone | null;
   raceActive: boolean;
@@ -154,11 +158,14 @@ export class SpeedArenaEngine {
       cardGradient: 'from-fuchsia-400 to-purple-500',
     },
   ];
-  private maxEquippedPets = 5;
-  private maxPetStorage = 60;
+  private maxEquippedPets = ARENA_CONSTANTS.defaultMaxEquippedPets;
+  private maxPetStorage = ARENA_CONSTANTS.defaultMaxPetStorage;
   private nextPetSeq = 1;
   private partnerCount = 0;
   private partnerBonusMultiplier = 1;
+  private equippedPartnerId: string | null = null;
+  private ownedPartnerIds: string[] = [];
+  private ownedGamepassIds: string[] = [];
 
   private activeTreadmillId: string | null = null;
   private raceActive = false;
@@ -204,7 +211,7 @@ export class SpeedArenaEngine {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#67d4f7');
-    this.scene.fog = new THREE.FogExp2('#a5e7fb', 0.00055);
+    this.scene.fog = new THREE.FogExp2('#a5e7fb', 0.00028);
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -212,7 +219,7 @@ export class SpeedArenaEngine {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(60, width / height, 0.2, 2200);
+    this.camera = new THREE.PerspectiveCamera(60, width / height, 0.2, 3200);
     this.camera.position.set(0, 23, 34);
 
     this.orbitControls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -518,7 +525,7 @@ export class SpeedArenaEngine {
     this.lightingPreset = preset;
     if (preset === 'day') {
       this.scene.background = new THREE.Color('#67d4f7');
-      this.scene.fog = new THREE.FogExp2('#a5e7fb', 0.00055);
+      this.scene.fog = new THREE.FogExp2('#a5e7fb', 0.00028);
       this.sunLight.color.set('#fffbeb');
       this.sunLight.intensity = 1.65;
       this.hemiLight.color.set('#e0f7ff');
@@ -526,7 +533,7 @@ export class SpeedArenaEngine {
       this.hemiLight.intensity = 0.85;
     } else if (preset === 'sunset') {
       this.scene.background = new THREE.Color('#fb923c');
-      this.scene.fog = new THREE.FogExp2('#fed7aa', 0.00075);
+      this.scene.fog = new THREE.FogExp2('#fed7aa', 0.00042);
       this.sunLight.color.set('#fdba74');
       this.sunLight.intensity = 1.85;
       this.hemiLight.color.set('#fed7aa');
@@ -534,7 +541,7 @@ export class SpeedArenaEngine {
       this.hemiLight.intensity = 0.72;
     } else {
       this.scene.background = new THREE.Color('#0f172a');
-      this.scene.fog = new THREE.FogExp2('#1e1b4b', 0.00095);
+      this.scene.fog = new THREE.FogExp2('#1e1b4b', 0.00055);
       this.sunLight.color.set('#93c5fd');
       this.sunLight.intensity = 1.25;
       this.hemiLight.color.set('#38bdf8');
@@ -649,7 +656,7 @@ export class SpeedArenaEngine {
         this.snapChaseCamera();
       }
       soundEngine.playUpgradeChime();
-      this.showToast('Auto Race ON — Auto-running 5,200-Stud Track & Looping!');
+      this.showToast('Auto Race ON — Auto-running 26,000-Stud Track & Looping!');
     } else {
       this.showToast('Auto Race OFF');
     }
@@ -670,7 +677,7 @@ export class SpeedArenaEngine {
     this.runner.root.position.copy(this.playerPos);
     this.snapChaseCamera();
     soundEngine.playUpgradeChime();
-    this.showToast('5,200-Stud Sprint Started! Hold W or click Auto Race!');
+    this.showToast('26,000-Stud Sprint Started! Hold W or click Auto Race!');
     this.emitHudSnapshot(true);
   }
 
@@ -681,7 +688,7 @@ export class SpeedArenaEngine {
       this.equippedShoeId = shoeId;
       this.applyShoeVisuals(shoe.primaryColor, shoe.trailColor);
       soundEngine.playUpgradeChime();
-      this.showToast(`Equipped ${shoe.name} (x${shoe.multiplier} Speed Gain)`);
+      this.showToast(`Equipped ${shoe.name} (x${shoe.multiplier} Treadmill Gain)`);
       this.emitHudSnapshot(true);
       return;
     }
@@ -692,7 +699,7 @@ export class SpeedArenaEngine {
       this.applyShoeVisuals(shoe.primaryColor, shoe.trailColor);
       this.spawnParticles(this.playerPos, shoe.trailColor, 20);
       soundEngine.playUpgradeChime();
-      this.showToast(`Unlocked & Equipped ${shoe.name}!`);
+      this.showToast(`Unlocked & Equipped ${shoe.name} (x${shoe.multiplier})!`);
       this.emitHudSnapshot(true);
     } else {
       this.showToast(`Need ${shoe.winCost - this.wins} more Wins to unlock ${shoe.name}`);
@@ -722,19 +729,42 @@ export class SpeedArenaEngine {
     const seq = this.nextPetSeq++;
     const currentlyEquipped = this.ownedPets.filter((p) => p.equipped).length;
     const autoEquip = currentlyEquipped < this.maxEquippedPets;
-    const petNames = isGolden
+
+    // Apply Lucky / Extra Lucky / Ultra Lucky / Magic Eggs Gamepass odds!
+    let luckFactor = 0;
+    if (this.ownedGamepassIds.includes('gp-lucky')) luckFactor += 0.22;
+    if (this.ownedGamepassIds.includes('gp-extra-lucky')) luckFactor += 0.35;
+    if (this.ownedGamepassIds.includes('gp-ultra-lucky')) luckFactor += 0.5;
+    const hasMagic = this.ownedGamepassIds.includes('gp-magic-eggs');
+    const roll = Math.random() + luckFactor * 0.6;
+
+    let rarityMult = 1;
+    let rarityLabel = '';
+    let gradient = isGolden ? 'from-fuchsia-400 to-purple-500' : 'from-cyan-300 to-sky-500';
+    if (hasMagic && roll > 1.05) {
+      rarityMult = 2.2;
+      rarityLabel = 'Rainbow ';
+      gradient = 'from-rose-400 via-amber-300 to-cyan-400';
+    } else if (roll > 0.72) {
+      rarityMult = 1.6;
+      rarityLabel = 'Golden ';
+      gradient = 'from-amber-300 to-orange-500';
+    }
+
+    const baseNames = isGolden
       ? ['Solar Drake', 'Trophy Fox', 'Apex Dragon']
       : ['Sprint Pup', 'Turbo Cub', 'Sky Hopper'];
+    const finalBonus = Number((egg.petBonusMph * rarityMult).toFixed(2));
     const newPet: OwnedPet = {
       id: `pet-${seq}`,
       eggId: egg.id,
-      name: petNames[seq % petNames.length],
-      bonusMph: egg.petBonusMph,
+      name: `${rarityLabel}${baseNames[seq % baseNames.length]}`,
+      bonusMph: finalBonus,
       equipped: autoEquip,
       locked: false,
       bodyColor: isGolden ? '#fb923c' : '#38bdf8',
-      crestColor: isGolden ? '#34d399' : '#facc15',
-      cardGradient: isGolden ? 'from-fuchsia-400 to-purple-500' : 'from-cyan-300 to-sky-500',
+      crestColor: rarityMult > 1 ? '#fde047' : isGolden ? '#34d399' : '#facc15',
+      cardGradient: gradient,
     };
     this.ownedPets = [newPet, ...this.ownedPets];
     this.recomputePetStats();
@@ -756,7 +786,7 @@ export class SpeedArenaEngine {
     } else {
       const equippedCount = this.ownedPets.filter((p) => p.equipped).length;
       if (equippedCount >= this.maxEquippedPets) {
-        this.showToast(`All ${this.maxEquippedPets} equip slots are full! Unequip one or expand slots.`);
+        this.showToast(`All ${this.maxEquippedPets} equip slots are full! Unequip one or buy +3 Pets in Shop.`);
         return;
       }
       this.ownedPets = this.ownedPets.map((p) => (p.id === petId ? { ...p, equipped: true } : p));
@@ -838,17 +868,50 @@ export class SpeedArenaEngine {
   public recruitPartner(partnerId: string): void {
     const partner = PARTNER_STATIONS.find((p) => p.id === partnerId);
     if (!partner) return;
+    if (this.ownedPartnerIds.includes(partnerId)) {
+      this.equippedPartnerId = partnerId;
+      this.partnerBonusMultiplier = partner.bonusMultiplier;
+      this.runner.partnerClone.visible = true;
+      soundEngine.playUpgradeChime();
+      this.showToast(`Equipped ${partner.name} (x${partner.bonusMultiplier} Treadmill Gain)`);
+      this.emitHudSnapshot(true);
+      return;
+    }
     if (this.wins < partner.winCost) {
       this.showToast(`Need ${partner.winCost - this.wins} more Wins to recruit ${partner.name}`);
       return;
     }
     this.wins -= partner.winCost;
-    this.partnerCount += 1;
-    this.partnerBonusMultiplier = Number((this.partnerBonusMultiplier + (partner.bonusMultiplier - 1)).toFixed(2));
+    this.ownedPartnerIds = [...this.ownedPartnerIds, partnerId];
+    this.equippedPartnerId = partnerId;
+    this.partnerCount = this.ownedPartnerIds.length;
+    this.partnerBonusMultiplier = partner.bonusMultiplier;
     this.runner.partnerClone.visible = true;
     this.spawnParticles(this.runner.partnerClone.getWorldPosition(_vec3), partner.accentColor, 24);
     soundEngine.playUpgradeChime();
-    this.showToast(`Recruited ${partner.name}! Partner Boost: x${this.partnerBonusMultiplier.toFixed(1)}`);
+    this.showToast(`Recruited & Equipped ${partner.name}! x${partner.bonusMultiplier} Treadmill Boost`);
+    this.emitHudSnapshot(true);
+  }
+
+  public buyGamepass(passId: string): void {
+    const pass = GAMEPASS_CATALOG.find((g) => g.id === passId);
+    if (!pass) return;
+    if (this.ownedGamepassIds.includes(passId)) {
+      this.showToast(`${pass.name} is already active!`);
+      return;
+    }
+    if (this.wins < pass.winCost) {
+      this.showToast(`Need ${pass.winCost - this.wins} more Wins to unlock ${pass.name}`);
+      return;
+    }
+    this.wins -= pass.winCost;
+    this.ownedGamepassIds = [...this.ownedGamepassIds, passId];
+    if (passId === 'gp-plus3-pets') {
+      this.maxEquippedPets += 3;
+    }
+    this.spawnParticles(this.playerPos, '#fbbf24', 28);
+    soundEngine.playRaceFinishFanfare();
+    this.showToast(`Unlocked ${pass.name}! (${pass.description})`);
     this.emitHudSnapshot(true);
   }
 
@@ -1083,8 +1146,10 @@ export class SpeedArenaEngine {
 
     if (standingTm && !moving) {
       this.activeTreadmillId = standingTm.id;
-      const totalPetAndPartner = this.petBonusMultiplier * this.partnerBonusMultiplier;
-      const gain = calculateTrainingGain(standingTm.mphPerSecond, shoe.multiplier, totalPetAndPartner, dt);
+      const speedPassMult = this.ownedGamepassIds.includes('gp-2x-speed') ? 2 : 1;
+      const vipSpeedMult = this.ownedGamepassIds.includes('gp-vip') ? 1.5 : 1;
+      const totalBoosts = this.petBonusMultiplier * this.partnerBonusMultiplier * speedPassMult * vipSpeedMult;
+      const gain = calculateTrainingGain(standingTm.mphPerSecond, shoe.multiplier, totalBoosts, dt);
       this.mph += gain;
       if (!this.shiftLock) {
         this.playerYaw = 0;
@@ -1192,18 +1257,22 @@ export class SpeedArenaEngine {
     if (this.raceActive) {
       this.raceElapsed += dt;
 
+      const winsPassMult = this.ownedGamepassIds.includes('gp-2x-wins') ? 2 : 1;
+      const vipBonusWins = this.ownedGamepassIds.includes('gp-vip') ? 2 : 0;
+
       for (const m of TRACK_MILESTONES) {
         if (this.playerPos.z <= m.z && !this.clearedMilestones.has(m.id)) {
           this.clearedMilestones.add(m.id);
+          const reward = (m.winReward + vipBonusWins) * winsPassMult;
           if (m.id !== 'gate-finish') {
-            this.wins += m.winReward;
-            this.raceRunWins += m.winReward;
+            this.wins += reward;
+            this.raceRunWins += reward;
             this.spawnParticles(this.playerPos, m.accentColor, 18);
             soundEngine.playUpgradeChime();
-            this.showToast(`${m.label} Cleared! +${m.winReward} Wins`);
+            this.showToast(`${m.label} Cleared! +${reward} Wins`);
           } else {
-            this.wins += m.winReward;
-            this.raceRunWins += m.winReward;
+            this.wins += reward;
+            this.raceRunWins += reward;
             const clearTime = Number(this.raceElapsed.toFixed(2));
             if (this.bestRaceTime === null || clearTime < this.bestRaceTime) {
               this.bestRaceTime = clearTime;
@@ -1214,7 +1283,7 @@ export class SpeedArenaEngine {
             soundEngine.playRaceFinishFanfare();
 
             if (this.autoRace) {
-              // Reset seamlessly back to start and begin next 5,200-stud lap immediately
+              // Reset seamlessly back to start and begin next 26,000-stud lap immediately
               this.playerPos.set(0, 0.06, ARENA_CONSTANTS.raceStartZ + 2.0);
               this.playerYaw = 0;
               this.raceElapsed = 0;
@@ -1226,12 +1295,12 @@ export class SpeedArenaEngine {
               if (!this.shiftLock) {
                 this.snapChaseCamera();
               }
-              this.showToast(`5,200-Stud Lap Cleared in ${clearTime}s! +${m.winReward} Wins — Looping!`);
+              this.showToast(`26,000-Stud Lap Cleared in ${clearTime}s! +${reward} Wins — Looping!`);
               this.emitHudSnapshot(true);
             } else {
               this.raceActive = false;
               this.lastFinish = {
-                trackName: '5,200-Stud Blue Highway',
+                trackName: '26,000-Stud Blue Highway',
                 clearTimeSeconds: clearTime,
                 winsEarned: this.raceRunWins,
                 peakMph: Math.round(this.mph),
@@ -1375,10 +1444,13 @@ export class SpeedArenaEngine {
       maxPetStorage: this.maxPetStorage,
       partnerCount: this.partnerCount,
       partnerBonusMultiplier: this.partnerBonusMultiplier,
+      equippedPartnerId: this.equippedPartnerId,
+      ownedPartnerIds: this.ownedPartnerIds,
+      ownedGamepassIds: this.ownedGamepassIds,
       activeTreadmillName: tmObj ? tmObj.name : null,
       nearestZone: this.getNearestZone(),
       raceActive: this.raceActive,
-      raceTrackLabel: this.raceActive ? '5,200-Stud Blue Highway' : null,
+      raceTrackLabel: this.raceActive ? '26,000-Stud Blue Highway' : null,
       raceProgress,
       raceStuds,
       raceElapsed: this.raceElapsed,

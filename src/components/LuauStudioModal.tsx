@@ -24,10 +24,10 @@ const ARCHITECTURE_COMPARISON = [
     accent: 'from-emerald-300 to-green-500',
   },
   {
-    zone: '5,200-Stud Blue Highway & Gates',
+    zone: '26,000-Stud Blue Highway & Gates',
     original: 'Short flat track segments prone to Z-fighting and unvalidated finish-line triggers.',
     upgraded:
-      '5,200-stud cobalt-blue 4-lane highway with white borders, checkered start arch, and 10 progressive Win gates (+1W up to +20W Finish) with server cooldown checks.',
+      '26,000-stud cobalt-blue 4-lane highway with white borders, checkered start arch, and 10 progressive Win gates (+1W up to +40W Finish) with server cooldown checks.',
     accent: 'from-blue-400 to-indigo-600',
   },
   {

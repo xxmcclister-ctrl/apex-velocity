@@ -335,7 +335,7 @@ export function buildUpgradedSpeedArena(
   // 1. TURQUOISE OCEAN + NICE LUSH GREEN GRASS PENINSULA + SLATE CLIFFS
   // =========================================================================
   const oceanMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(3600, 7400),
+    new THREE.PlaneGeometry(4200, 32000),
     new THREE.MeshStandardMaterial({
       color: '#22d3ee',
       roughness: 0.24,
@@ -343,7 +343,7 @@ export function buildUpgradedSpeedArena(
     })
   );
   oceanMesh.rotation.x = -Math.PI / 2;
-  oceanMesh.position.set(0, -1.8, -2600);
+  oceanMesh.position.set(0, -1.8, -13500);
   oceanMesh.receiveShadow = true;
   arenaGroup.add(oceanMesh);
 
@@ -369,7 +369,7 @@ export function buildUpgradedSpeedArena(
   hubGrass.receiveShadow = true;
   arenaGroup.add(hubGrass);
 
-  // Wide Tapered Dark-Green Grass Peninsula (-24 -> -204) + 56-unit wide grassy valley corridor (-5270)
+  // Wide Tapered Dark-Green Grass Peninsula (-24 -> -204) + 56-unit wide grassy valley corridor (-26100)
   const peninsulaShape = new THREE.Shape();
   peninsulaShape.moveTo(-58, 0);
   peninsulaShape.lineTo(58, 0);
@@ -387,7 +387,7 @@ export function buildUpgradedSpeedArena(
   peninsulaMesh.receiveShadow = true;
   arenaGroup.add(peninsulaMesh);
 
-  const longGrassCorridor = new THREE.Mesh(new THREE.BoxGeometry(56, 1.5, 5080), [
+  const longGrassCorridor = new THREE.Mesh(new THREE.BoxGeometry(56, 1.5, 25950), [
     grassSideMat,
     grassSideMat,
     grassMat,
@@ -395,11 +395,11 @@ export function buildUpgradedSpeedArena(
     grassSideMat,
     grassSideMat,
   ]);
-  longGrassCorridor.position.set(0, -0.81, -2730);
+  longGrassCorridor.position.set(0, -0.81, -13160);
   longGrassCorridor.receiveShadow = true;
   arenaGroup.add(longGrassCorridor);
 
-  // Smoothly Sloped Outer Grassy Valley Berms & Darker Inner Lawn Borders along both sides of the track
+  // Smoothly Sloped Outer Grassy Valley Berms & Darker Inner Lawn Borders along both sides of the 26,000-stud track
   for (const side of [-1, 1]) {
     const bermRamp = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.35, 36), grassBermMat);
     bermRamp.position.set(side * 24.5, -0.22, -214);
@@ -407,13 +407,13 @@ export function buildUpgradedSpeedArena(
     bermRamp.receiveShadow = true;
     arenaGroup.add(bermRamp);
 
-    const outerBerm = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.35, 5040), grassBermMat);
-    outerBerm.position.set(side * 24.5, 0.32, -2750);
+    const outerBerm = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.35, 25920), grassBermMat);
+    outerBerm.position.set(side * 24.5, 0.32, -13180);
     outerBerm.receiveShadow = true;
     arenaGroup.add(outerBerm);
 
-    const softShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 5080), grassSideMat);
-    softShoulder.position.set(side * 8.65, -0.02, -2730);
+    const softShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 25950), grassSideMat);
+    softShoulder.position.set(side * 8.65, -0.02, -13160);
     softShoulder.receiveShadow = true;
     arenaGroup.add(softShoulder);
   }
@@ -461,16 +461,16 @@ export function buildUpgradedSpeedArena(
     arenaGroup.add(mt);
   }
 
-  // Lush Darker Forest Pine Trees (InstancedMesh spanning wider grass banks along all 5,200 studs)
+  // Lush Darker Forest Pine Trees (InstancedMesh spanning wider grass banks along all 26,000 studs)
   const treeCoords: Array<[number, number]> = [
     [-46, 18], [-48, 2], [-46, -14], [-44, -32], [-38, -54], [-32, -82], [-27, -118], [-22, -164],
     [46, 18], [48, 0], [46, -16], [44, -34], [38, -54], [32, -82], [27, -118], [22, -164],
     [-38, 36], [-18, 38], [18, 38], [38, 36],
   ];
-  for (let z = -220, step = 0; z >= -5230; z -= 95, step++) {
+  for (let z = -220, step = 0; z >= -26030; z -= 210, step++) {
     const nearX = step % 2 === 0 ? 15.2 : 17.5;
     const farX = step % 2 === 0 ? 23.2 : 21.8;
-    treeCoords.push([-nearX, z], [nearX, z], [-farX, z - 45], [farX, z - 45]);
+    treeCoords.push([-nearX, z], [nearX, z], [-farX, z - 95], [farX, z - 95]);
   }
   const trunkGeo = new THREE.CylinderGeometry(0.42, 0.58, 2.8, 7);
   const trunkMat = new THREE.MeshStandardMaterial({ color: '#6b3410', roughness: 0.9 });
@@ -516,11 +516,11 @@ export function buildUpgradedSpeedArena(
   // Stylized Darker Green Bushes & Roadside Rocks lining the grassy shoulders
   const bushCoords: Array<[number, number]> = [];
   const rockCoords: Array<[number, number]> = [];
-  for (let z = -190, bIdx = 0; z >= -5230; z -= 52, bIdx++) {
+  for (let z = -190, bIdx = 0; z >= -26030; z -= 140, bIdx++) {
     const bx = 10.6 + (bIdx % 3) * 1.4;
-    bushCoords.push([-bx, z], [bx, z - 18]);
+    bushCoords.push([-bx, z], [bx, z - 45]);
     if (bIdx % 2 === 0) {
-      rockCoords.push([-(12.2 + (bIdx % 4)), z - 28], [12.2 + (bIdx % 4), z - 8]);
+      rockCoords.push([-(12.2 + (bIdx % 4)), z - 70], [12.2 + (bIdx % 4), z - 20]);
     }
   }
   const bushGeo = new THREE.DodecahedronGeometry(1.15, 1);
@@ -806,9 +806,9 @@ export function buildUpgradedSpeedArena(
     arenaGroup.add(cg);
   };
 
-  buildRedCarpet(-24.5, -6.75, 4.4, 15.2); // Left OP Shoes carpet
+  buildRedCarpet(-24.5, -6.0, 4.4, 16.5); // Left OP Shoes carpet (4 shoes)
   buildRedCarpet(24.5, -3.5, 4.4, 10.6);   // Right Pet Eggs carpet
-  buildRedCarpet(23.25, -17.5, 8.8, 4.4);  // Back-Right Partners carpet
+  buildRedCarpet(23.4, -17.5, 10.8, 4.4);  // Back-Right Allies carpet (3 allies)
 
   // OP Shoe Pedestals + "SHOES" Sign
   const plinthMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.32 });

@@ -53,6 +53,15 @@ export interface PartnerStation {
   accentColor: string;
 }
 
+export interface GamepassItem {
+  id: string;
+  name: string;
+  description: string;
+  winCost: number;
+  gradient: string;
+  iconType: 'speed' | 'wins' | 'lucky' | 'extra-lucky' | 'ultra-lucky' | 'vip' | 'pets' | 'magic';
+}
+
 export interface WorldPortal {
   id: string;
   name: string;
@@ -64,6 +73,7 @@ export interface WorldPortal {
 export interface TrackMilestone {
   id: string;
   label: string;
+  shortLabel: string;
   z: number;
   winReward: number;
   accentColor: string;
@@ -80,18 +90,19 @@ export interface InteractiveZone {
 export const ARENA_CONSTANTS = {
   plazaBounds: { minX: -32, maxX: 32, minZ: -24, maxZ: 28 } as Bounds2D,
   spawnPosition: { x: 0, y: 0, z: -2 } as Vec3,
-  spawnYaw: 0, // Facing -Z straight toward the Checkered Gate & 5,200-Stud Blue Highway
+  spawnYaw: 0, // Facing -Z straight toward Checkered Gate & 26,000-Stud Blue Highway
   raceStartZ: -24,
-  raceFinishZ: -5224,
-  trackLengthStuds: 5200,
-  trackBounds: { minX: -7.2, maxX: 7.2, minZ: -5240, maxZ: -24 } as Bounds2D,
+  raceFinishZ: -26024, // 5x longer (26,000 studs)
+  trackLengthStuds: 26000,
+  trackBounds: { minX: -7.2, maxX: 7.2, minZ: -26040, maxZ: -24 } as Bounds2D,
   playerRadius: 0.75,
   interactionRadius: 4.2,
+  defaultMaxEquippedPets: 3,
+  defaultMaxPetStorage: 50,
 };
 
-// Two symmetric 3x2 Treadmill Islands (Left = Starter->Volt, Right = Plasma->Solar)
+// Two symmetric 3x2 Treadmill Islands with balanced, rewarding progression
 export const TREADMILL_STATIONS: TreadmillStation[] = [
-  // Left Checker Island (Starter at inner-front x=-7, z=6 closest to spawn!)
   {
     id: 'tm-emerald',
     name: 'Starter Emerald Belt',
@@ -99,7 +110,7 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -7, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 6,
+    mphPerSecond: 3,
     requiredMph: 0,
     accentColor: '#22c55e',
   },
@@ -110,8 +121,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -12, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 12,
-    requiredMph: 20,
+    mphPerSecond: 7,
+    requiredMph: 30,
     accentColor: '#ef4444',
   },
   {
@@ -121,8 +132,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -17, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 24,
-    requiredMph: 55,
+    mphPerSecond: 15,
+    requiredMph: 90,
     accentColor: '#eab308',
   },
   {
@@ -132,8 +143,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -7, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 45,
-    requiredMph: 120,
+    mphPerSecond: 30,
+    requiredMph: 220,
     accentColor: '#ec4899',
   },
   {
@@ -143,8 +154,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -12, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 85,
-    requiredMph: 240,
+    mphPerSecond: 60,
+    requiredMph: 500,
     accentColor: '#f97316',
   },
   {
@@ -154,12 +165,10 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'left',
     position: { x: -17, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 150,
-    requiredMph: 420,
+    mphPerSecond: 120,
+    requiredMph: 1000,
     accentColor: '#0ea5e9',
   },
-
-  // Right Checker Island (x: 7, 12, 17 | z: 6, 13)
   {
     id: 'tm-cryo',
     name: 'Cryo Glide',
@@ -167,8 +176,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 7, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 260,
-    requiredMph: 700,
+    mphPerSecond: 240,
+    requiredMph: 2000,
     accentColor: '#06b6d4',
   },
   {
@@ -178,8 +187,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 12, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 420,
-    requiredMph: 1100,
+    mphPerSecond: 460,
+    requiredMph: 4000,
     accentColor: '#10b981',
   },
   {
@@ -189,8 +198,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 17, y: 0.16, z: 6 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 700,
-    requiredMph: 1800,
+    mphPerSecond: 850,
+    requiredMph: 8000,
     accentColor: '#f43f5e',
   },
   {
@@ -200,8 +209,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 7, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 1200,
-    requiredMph: 3000,
+    mphPerSecond: 1600,
+    requiredMph: 15000,
     accentColor: '#e2e8f0',
   },
   {
@@ -211,8 +220,8 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 12, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 2000,
-    requiredMph: 5000,
+    mphPerSecond: 3000,
+    requiredMph: 28000,
     accentColor: '#a855f7',
   },
   {
@@ -222,19 +231,19 @@ export const TREADMILL_STATIONS: TreadmillStation[] = [
     island: 'right',
     position: { x: 17, y: 0.16, z: 13 },
     size: { x: 3.1, y: 0.42, z: 4.6 },
-    mphPerSecond: 3500,
-    requiredMph: 8500,
+    mphPerSecond: 5800,
+    requiredMph: 50000,
     accentColor: '#f59e0b',
   },
 ];
 
-// Left Red Carpet Strip: OP Shoes
+// Left Red Carpet Strip: 4 Distinct Shoes with varied treadmill multipliers
 export const SHOE_UPGRADES: ShoeUpgrade[] = [
   {
     id: 'shoe-starter',
     name: 'Azure Runners',
     tier: 1,
-    position: { x: -24.5, y: 0.08, z: -2 },
+    position: { x: -24.5, y: 0.08, z: 0 },
     multiplier: 1,
     winCost: 0,
     primaryColor: '#0ea5e9',
@@ -244,19 +253,29 @@ export const SHOE_UPGRADES: ShoeUpgrade[] = [
     id: 'shoe-volt',
     name: 'Emerald Bolts',
     tier: 2,
-    position: { x: -24.5, y: 0.08, z: -7 },
-    multiplier: 2.5,
-    winCost: 2,
+    position: { x: -24.5, y: 0.08, z: -4 },
+    multiplier: 1.8,
+    winCost: 3,
     primaryColor: '#22c55e',
     trailColor: '#4ade80',
   },
   {
+    id: 'shoe-crimson',
+    name: 'Crimson Jets',
+    tier: 3,
+    position: { x: -24.5, y: 0.08, z: -8 },
+    multiplier: 3.2,
+    winCost: 10,
+    primaryColor: '#ef4444',
+    trailColor: '#fb7185',
+  },
+  {
     id: 'shoe-solar',
     name: 'Solar Flares',
-    tier: 3,
+    tier: 4,
     position: { x: -24.5, y: 0.08, z: -12 },
-    multiplier: 6,
-    winCost: 6,
+    multiplier: 6.0,
+    winCost: 28,
     primaryColor: '#f59e0b',
     trailColor: '#fbbf24',
   },
@@ -269,7 +288,7 @@ export const EGG_STATIONS: EggStation[] = [
     name: 'Sprint Egg',
     position: { x: 24.5, y: 0.08, z: -1 },
     winCost: 1,
-    petBonusMph: 0.5,
+    petBonusMph: 0.4,
     shellColor: '#38bdf8',
     spotColor: '#e0f2fe',
   },
@@ -277,30 +296,106 @@ export const EGG_STATIONS: EggStation[] = [
     id: 'egg-golden',
     name: 'Trophy Egg',
     position: { x: 24.5, y: 0.08, z: -6 },
-    winCost: 4,
-    petBonusMph: 1.5,
+    winCost: 5,
+    petBonusMph: 1.2,
     shellColor: '#f59e0b',
     spotColor: '#fef3c7',
   },
 ];
 
-// Back-Right Red Carpet Strip: Partners
+// Back-Right Red Carpet Strip: 3 Distinct Allies with different treadmill multipliers
 export const PARTNER_STATIONS: PartnerStation[] = [
   {
     id: 'partner-dash',
-    name: 'Volt Partner',
-    position: { x: 21, y: 0.08, z: -17.5 },
-    winCost: 3,
-    bonusMultiplier: 1.5,
+    name: 'Volt Ally',
+    position: { x: 19.8, y: 0.08, z: -17.5 },
+    winCost: 4,
+    bonusMultiplier: 1.4,
     accentColor: '#38bdf8',
   },
   {
     id: 'partner-blaze',
-    name: 'Solar Partner',
-    position: { x: 25.5, y: 0.08, z: -17.5 },
-    winCost: 8,
-    bonusMultiplier: 2.5,
+    name: 'Blaze Ally',
+    position: { x: 23.4, y: 0.08, z: -17.5 },
+    winCost: 12,
+    bonusMultiplier: 2.2,
     accentColor: '#facc15',
+  },
+  {
+    id: 'partner-apex',
+    name: 'Apex Ally',
+    position: { x: 27.0, y: 0.08, z: -17.5 },
+    winCost: 30,
+    bonusMultiplier: 3.5,
+    accentColor: '#ec4899',
+  },
+];
+
+// Gamepass Shop Catalog
+export const GAMEPASS_CATALOG: GamepassItem[] = [
+  {
+    id: 'gp-2x-speed',
+    name: '2x Speed',
+    description: 'Earn x2 Speed on treadmills!',
+    winCost: 15,
+    gradient: 'from-cyan-300 to-blue-500',
+    iconType: 'speed',
+  },
+  {
+    id: 'gp-2x-wins',
+    name: '2x Wins',
+    description: 'Earn x2 Wins from every gate!',
+    winCost: 25,
+    gradient: 'from-amber-300 to-orange-500',
+    iconType: 'wins',
+  },
+  {
+    id: 'gp-lucky',
+    name: 'Lucky Eggs',
+    description: '+100% Egg Luck for better pets!',
+    winCost: 12,
+    gradient: 'from-lime-300 to-emerald-500',
+    iconType: 'lucky',
+  },
+  {
+    id: 'gp-extra-lucky',
+    name: 'Extra Lucky',
+    description: '+250% Egg Luck for rare pets!',
+    winCost: 30,
+    gradient: 'from-indigo-400 to-violet-600',
+    iconType: 'extra-lucky',
+  },
+  {
+    id: 'gp-ultra-lucky',
+    name: 'Ultra Lucky',
+    description: '+400% Egg Luck & Mythic odds!',
+    winCost: 60,
+    gradient: 'from-fuchsia-400 to-pink-600',
+    iconType: 'ultra-lucky',
+  },
+  {
+    id: 'gp-vip',
+    name: 'VIP Pass',
+    description: 'x1.5 Speed & +2 Bonus Wins!',
+    winCost: 45,
+    gradient: 'from-yellow-300 via-amber-400 to-rose-500',
+    iconType: 'vip',
+  },
+  {
+    id: 'gp-plus3-pets',
+    name: '+3 Pets Equipped',
+    description: 'Equip 3 more pets at once!',
+    winCost: 35,
+    gradient: 'from-purple-400 to-cyan-500',
+    iconType: 'pets',
+  },
+  {
+    id: 'gp-magic-eggs',
+    name: 'Magic Eggs',
+    description: 'Chance for Golden & Rainbow pets!',
+    winCost: 40,
+    gradient: 'from-rose-400 via-amber-300 to-cyan-400',
+    iconType: 'magic',
   },
 ];
 
@@ -315,17 +410,18 @@ export const WORLD_PORTALS: WorldPortal[] = [
   },
 ];
 
+// 10 Progressive Milestone Gates spanning the full 26,000-stud track
 export const TRACK_MILESTONES: TrackMilestone[] = [
-  { id: 'gate-500', label: '500 Studs', z: -524, winReward: 1, accentColor: '#38bdf8' },
-  { id: 'gate-1000', label: '1,000 Studs', z: -1024, winReward: 2, accentColor: '#22c55e' },
-  { id: 'gate-1500', label: '1,500 Studs', z: -1524, winReward: 3, accentColor: '#10b981' },
-  { id: 'gate-2000', label: '2,000 Studs', z: -2024, winReward: 4, accentColor: '#84cc16' },
-  { id: 'gate-2500', label: '2,500 Studs', z: -2524, winReward: 5, accentColor: '#eab308' },
-  { id: 'gate-3000', label: '3,000 Studs', z: -3024, winReward: 6, accentColor: '#f97316' },
-  { id: 'gate-3500', label: '3,500 Studs', z: -3524, winReward: 8, accentColor: '#ef4444' },
-  { id: 'gate-4000', label: '4,000 Studs', z: -4024, winReward: 10, accentColor: '#ec4899' },
-  { id: 'gate-4500', label: '4,500 Studs', z: -4524, winReward: 12, accentColor: '#a855f7' },
-  { id: 'gate-finish', label: '5,200 Finish', z: -5224, winReward: 20, accentColor: '#fbbf24' },
+  { id: 'gate-2500', label: '2,500 Studs', shortLabel: '2.5K', z: -2524, winReward: 1, accentColor: '#38bdf8' },
+  { id: 'gate-5000', label: '5,000 Studs', shortLabel: '5K', z: -5024, winReward: 2, accentColor: '#22c55e' },
+  { id: 'gate-7500', label: '7,500 Studs', shortLabel: '7.5K', z: -7524, winReward: 4, accentColor: '#10b981' },
+  { id: 'gate-10000', label: '10,000 Studs', shortLabel: '10K', z: -10024, winReward: 6, accentColor: '#84cc16' },
+  { id: 'gate-13000', label: '13,000 Studs', shortLabel: '13K', z: -13024, winReward: 8, accentColor: '#eab308' },
+  { id: 'gate-16000', label: '16,000 Studs', shortLabel: '16K', z: -16024, winReward: 11, accentColor: '#f97316' },
+  { id: 'gate-19000', label: '19,000 Studs', shortLabel: '19K', z: -19024, winReward: 15, accentColor: '#ef4444' },
+  { id: 'gate-22000', label: '22,000 Studs', shortLabel: '22K', z: -22024, winReward: 20, accentColor: '#ec4899' },
+  { id: 'gate-24000', label: '24,000 Studs', shortLabel: '24K', z: -24024, winReward: 26, accentColor: '#a855f7' },
+  { id: 'gate-finish', label: '26,000 Finish', shortLabel: '26K', z: -26024, winReward: 40, accentColor: '#fbbf24' },
 ];
 
 export function isInsideBounds2D(x: number, z: number, b: Bounds2D, margin = 0): boolean {
@@ -353,20 +449,17 @@ export function clampPlayerToPlayableBounds(x: number, z: number): { x: number; 
 }
 
 export function getGroundHeightAt(x: number, z: number): number {
-  // Left & Right stepped Treadmill Checker Islands sit +0.16m cleanly above the blue hub
   const onLeftIsland = x >= -19.5 && x <= -4.5 && z >= 2.2 && z <= 16.8;
   const onRightIsland = x >= 4.5 && x <= 19.5 && z >= 2.2 && z <= 16.8;
   if (onLeftIsland || onRightIsland) {
     return 0.16;
   }
-  // Red carpet strips sit +0.08m above blue hub
-  const onLeftCarpet = x >= -27 && x <= -22 && z >= -14.5 && z <= 1;
+  const onLeftCarpet = x >= -27 && x <= -22 && z >= -14.5 && z <= 2.5;
   const onRightCarpet = x >= 22 && x <= 27 && z >= -9 && z <= 2;
-  const onPartnerCarpet = x >= 18.5 && x <= 28 && z >= -20 && z <= -15;
+  const onPartnerCarpet = x >= 17.5 && x <= 29 && z >= -20 && z <= -15;
   if (onLeftCarpet || onRightCarpet || onPartnerCarpet) {
     return 0.08;
   }
-  // Blue Sprint Highway rises smoothly +0.06m
   if (z <= -24 && Math.abs(x) <= 7.5) {
     return 0.06;
   }
@@ -376,18 +469,18 @@ export function getGroundHeightAt(x: number, z: number): number {
 export function calculateTrainingGain(
   baseMphPerSecond: number,
   shoeMultiplier: number,
-  petBonusMultiplier: number,
+  bonusMultiplier: number,
   dt: number
 ): number {
   if (!Number.isFinite(baseMphPerSecond) || !Number.isFinite(dt) || dt <= 0) {
     return 0;
   }
-  return baseMphPerSecond * Math.max(1, shoeMultiplier) * Math.max(1, petBonusMultiplier) * dt;
+  return baseMphPerSecond * Math.max(1, shoeMultiplier) * Math.max(1, bonusMultiplier) * dt;
 }
 
 export function calculateWorldMoveSpeed(mph: number): number {
   const safeMph = Math.max(1, Number.isFinite(mph) ? mph : 1);
-  return Math.min(650, 32 + Math.pow(safeMph, 0.72) * 3.2);
+  return Math.min(3400, 65 + Math.pow(safeMph, 0.74) * 5.2);
 }
 
 export function findNearestInteractiveZone(
@@ -430,7 +523,7 @@ export function findNearestInteractiveZone(
           : owned
             ? `Equip ${shoe.name}`
             : `Unlock ${shoe.name} (${shoe.winCost} Wins)`,
-        sublabel: `x${shoe.multiplier} Speed Gain`,
+        sublabel: `x${shoe.multiplier} Treadmill Gain`,
         distance: d,
       };
     }
@@ -458,7 +551,7 @@ export function findNearestInteractiveZone(
         type: 'partner',
         id: partner.id,
         label: `Recruit ${partner.name} (${partner.winCost} Wins)`,
-        sublabel: `x${partner.bonusMultiplier} Partner Boost`,
+        sublabel: `x${partner.bonusMultiplier} Ally Treadmill Boost`,
         distance: d,
       };
     }
@@ -483,8 +576,8 @@ export function findNearestInteractiveZone(
     best = {
       type: 'race-start',
       id: 'blue-highway',
-      label: 'Start Blue Highway Sprint',
-      sublabel: 'Cross Checkered Arch for up to +7 Wins',
+      label: 'Start 26,000-Stud Sprint',
+      sublabel: 'Cross Checkered Arch for progressive Wins',
       distance: raceGateDist,
     };
   }

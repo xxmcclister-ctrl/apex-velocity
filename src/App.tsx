@@ -19,10 +19,13 @@ const INITIAL_HUD: HudSnapshot = {
   petCount: 0,
   petBonusMultiplier: 1,
   ownedPets: [],
-  maxEquippedPets: 5,
-  maxPetStorage: 60,
+  maxEquippedPets: 3,
+  maxPetStorage: 50,
   partnerCount: 0,
   partnerBonusMultiplier: 1,
+  equippedPartnerId: null,
+  ownedPartnerIds: [],
+  ownedGamepassIds: [],
   activeTreadmillName: null,
   nearestZone: null,
   raceActive: false,
@@ -148,6 +151,7 @@ export default function App() {
           onUpgradePetSlots={() => engineRef.current?.upgradePetEquipSlots()}
           onUpgradePetStorage={() => engineRef.current?.upgradePetStorage()}
           onRecruitPartner={(id) => engineRef.current?.recruitPartner(id)}
+          onBuyGamepass={(passId) => engineRef.current?.buyGamepass(passId)}
         />
       )}
 

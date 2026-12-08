@@ -18,12 +18,15 @@ import {
   BoostBoltIcon,
   CheckeredFlagIcon,
   CompanionPupIcon,
+  CrownVipIcon,
   GoldTrophyIcon,
+  ShopBasketIcon,
   SpeedSneakerIcon,
   StudioCodeCubeIcon,
   TrackHighwayIcon,
   TreadmillBeltIcon,
 } from './GameHudIcons';
+import { RaceTrackProgressBar } from './RaceTrackProgressBar';
 
 interface PlayingHudProps {
   hud: HudSnapshot;
@@ -50,6 +53,7 @@ interface PlayingHudProps {
   onUpgradePetSlots: () => void;
   onUpgradePetStorage: () => void;
   onRecruitPartner: (id: string) => void;
+  onBuyGamepass: (passId: string) => void;
 }
 
 const LIGHTING_LABELS: Record<LightingPreset, string> = {
@@ -83,12 +87,23 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
   onUpgradePetSlots,
   onUpgradePetStorage,
   onRecruitPartner,
+  onBuyGamepass,
 }) => {
   const [activePanel, setActivePanel] = useState<CenterPanelKey>(null);
 
   const equippedShoe = SHOE_UPGRADES.find((s) => s.id === hud.equippedShoeId) || SHOE_UPGRADES[0];
+  const speedPassMult = hud.ownedGamepassIds.includes('gp-2x-speed') ? 2 : 1;
+  const vipSpeedMult = hud.ownedGamepassIds.includes('gp-vip') ? 1.5 : 1;
+  const hasVip = hud.ownedGamepassIds.includes('gp-vip');
+
   const totalMultiplier = Number(
-    (equippedShoe.multiplier * hud.petBonusMultiplier * hud.partnerBonusMultiplier).toFixed(1)
+    (
+      equippedShoe.multiplier *
+      hud.petBonusMultiplier *
+      hud.partnerBonusMultiplier *
+      speedPassMult *
+      vipSpeedMult
+    ).toFixed(1)
   );
 
   const togglePanel = (key: Exclude<CenterPanelKey, null>) => {
@@ -97,7 +112,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
 
   return (
     <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
-      {/* Top-Center Utility Toolbar & Live Race Progress */}
+      {/* Top-Center Utility Toolbar */}
       <div className="flex flex-col items-center gap-2">
         <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 rounded-xl bg-slate-950/85 border-[2.5px] border-slate-950 px-2 py-1 shadow-[0_3px_0_#090e1a]">
           <button
@@ -186,27 +201,19 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
           >
             <Pause className="w-4 h-4" />
           </button>
-        </div>
 
-        {hud.raceActive && (
-          <div className="flex flex-col items-center rounded-xl bg-white border-[2.5px] border-slate-950 px-3.5 sm:px-5 py-1.5 shadow-[0_3px_0_#090e1a] min-w-[210px] sm:min-w-[300px]">
-            <div className="w-full flex items-center justify-between text-[11px] sm:text-xs font-display font-extrabold text-slate-900 mb-1 gap-3">
-              <span>{hud.raceStuds.toLocaleString()} / 5,200 Studs</span>
-              <span className="font-mono-code tabular-nums text-blue-600">{hud.raceElapsed.toFixed(1)}s</span>
-            </div>
-            <div className="w-full h-2.5 rounded-full bg-slate-200 border border-slate-950 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-amber-400 to-lime-400 transition-transform duration-100 origin-left"
-                style={{ transform: `scaleX(${Math.max(0.03, hud.raceProgress)})` }}
-              />
-            </div>
-          </div>
-        )}
+          {hasVip && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-slate-950 font-display font-extrabold text-[11px] text-white hud-text-stroke-sm">
+              <CrownVipIcon className="w-3.5 h-3.5" />
+              VIP
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Middle Row: Left Arcade Feature Tiles & Right Speed/Wins Trackers */}
       <div className="flex items-center justify-between gap-2 my-auto">
-        {/* LEFT SIDE: Glossy Arcade Icon Tiles (No ! badges, fresh order) */}
+        {/* LEFT SIDE: Glossy Arcade Icon Tiles (No ! badges) */}
         <div className="pointer-events-auto grid grid-cols-2 gap-1.5 sm:gap-2" data-testid="left-arcade-menu">
           <button
             type="button"
@@ -230,6 +237,25 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             tabIndex={-1}
             onClick={(e) => {
               e.currentTarget.blur();
+              togglePanel('shop');
+            }}
+            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl p-[2.5px] bg-gradient-to-br from-rose-400 via-amber-300 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 cursor-pointer ${
+              activePanel === 'shop' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            }`}
+          >
+            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-cyan-500 flex flex-col items-center justify-center">
+              <ShopBasketIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
+              <span className="font-display font-extrabold text-[11px] sm:text-xs text-amber-200 hud-text-stroke-sm leading-none -mt-0.5">
+                Shop
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
               togglePanel('belts');
             }}
             className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-sky-300 to-blue-500 ${
@@ -239,23 +265,6 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <TreadmillBeltIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
             <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
               Belts
-            </span>
-          </button>
-
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              togglePanel('track');
-            }}
-            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-teal-300 to-cyan-600 ${
-              activePanel === 'track' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
-            }`}
-          >
-            <TrackHighwayIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
-              Track
             </span>
           </button>
 
@@ -298,14 +307,31 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             tabIndex={-1}
             onClick={(e) => {
               e.currentTarget.blur();
+              togglePanel('track');
+            }}
+            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-teal-300 to-cyan-600 ${
+              activePanel === 'track' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            }`}
+          >
+            <TrackHighwayIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
+            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
+              Track
+            </span>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
               setActivePanel(null);
               onOpenLuau();
             }}
-            className="relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl p-[2.5px] bg-gradient-to-br from-amber-300 via-rose-400 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 hover:brightness-105 cursor-pointer"
+            className="col-span-2 relative h-11 sm:h-12 rounded-xl p-[2.5px] bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 hover:brightness-105 cursor-pointer"
           >
-            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-blue-500 flex flex-col items-center justify-center">
-              <StudioCodeCubeIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
-              <span className="font-display font-extrabold text-[11px] sm:text-xs text-amber-300 hud-text-stroke-sm leading-none -mt-0.5">
+            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-blue-500 flex items-center justify-center gap-1.5">
+              <StudioCodeCubeIcon className="w-6 h-6 sm:w-7 sm:h-7" />
+              <span className="font-display font-extrabold text-xs sm:text-sm text-amber-200 hud-text-stroke-sm leading-none">
                 Studio
               </span>
             </div>
@@ -342,8 +368,8 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              onClick={() => togglePanel('track')}
-              aria-label="Open Track"
+              onClick={() => togglePanel('shop')}
+              aria-label="Open Shop"
               className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-lime-500 hover:bg-lime-400 border-2 border-slate-950 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[3]" />
@@ -441,6 +467,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         onUpgradePetSlots={onUpgradePetSlots}
         onUpgradePetStorage={onUpgradePetStorage}
         onRecruitPartner={onRecruitPartner}
+        onBuyGamepass={onBuyGamepass}
       />
 
       {/* Roblox Shift Lock Center Reticle */}
@@ -455,7 +482,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         </div>
       )}
 
-      {/* Bottom Center: Toast & Contextual E Interaction Prompt */}
+      {/* Bottom Center: Toast, Contextual E Interaction Prompt & Segmented Track Progress Bar */}
       <div className="flex flex-col items-center gap-2">
         {hud.toastMessage && (
           <div className="rounded-xl bg-white border-[2.5px] border-slate-950 px-4 py-1.5 text-xs font-display font-extrabold text-slate-900 shadow-[0_3px_0_#090e1a]">
@@ -463,7 +490,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
           </div>
         )}
 
-        {!hud.activeTreadmillName && hud.nearestZone && (
+        {!hud.activeTreadmillName && !hud.raceActive && hud.nearestZone && (
           <button
             type="button"
             tabIndex={-1}
@@ -477,6 +504,14 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <span>{hud.nearestZone.label}</span>
             <span className="text-slate-900 font-semibold hidden sm:inline">· {hud.nearestZone.sublabel}</span>
           </button>
+        )}
+
+        {hud.raceActive && (
+          <RaceTrackProgressBar
+            raceProgress={hud.raceProgress}
+            raceStuds={hud.raceStuds}
+            raceElapsed={hud.raceElapsed}
+          />
         )}
       </div>
     </div>

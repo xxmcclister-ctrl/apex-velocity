@@ -204,7 +204,7 @@ local function buildArena()
 \tarena.Name = "ApexSpeedArena"
 \tarena.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
-\t-- 1. Wide Darker Forest-Emerald Grass Peninsula + Turquoise Ocean Shelf (extends past 5,200+ stud track)
+\t-- 1. Wide Darker Forest-Emerald Grass Peninsula + Turquoise Ocean Shelf (extends past 26,000+ stud track)
 \tlocal peninsulaLen = math.abs(MapCatalog.RACE_FINISH_Z) + 400
 \tlocal grassGround = makePart(Vector3.new(440, 10, peninsulaLen), CFrame.new(0, -5.5, -peninsulaLen / 2 + 120), {
 \t\tName = "EmeraldGrassPeninsula",

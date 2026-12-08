@@ -61,7 +61,9 @@ test('training gain and movement speed scale monotonically with tiers', () => {
   );
   assert.ok(ARENA_CONSTANTS.trackLengthStuds >= 26000);
   assert.ok(apexGain > starterGain * 100);
-  assert.ok(calculateWorldMoveSpeed(200) > calculateWorldMoveSpeed(12));
+  assert.ok(calculateWorldMoveSpeed(200, true) > calculateWorldMoveSpeed(12, true));
+  assert.equal(calculateWorldMoveSpeed(12, false), ARENA_CONSTANTS.normalWalkSpeed);
+  assert.equal(calculateWorldMoveSpeed(5000, false), ARENA_CONSTANTS.normalWalkSpeed);
   assert.equal(calculateTrainingGain(10, 1, 1, -1), 0);
 });
 

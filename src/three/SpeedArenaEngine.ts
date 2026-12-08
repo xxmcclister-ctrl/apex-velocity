@@ -1464,7 +1464,8 @@ export class SpeedArenaEngine {
       this.activeTreadmillId = null;
     }
 
-    const worldSpeed = calculateWorldMoveSpeed(this.mph);
+    const isRacing = this.raceActive || this.playerPos.z <= ARENA_CONSTANTS.raceStartZ;
+    const worldSpeed = calculateWorldMoveSpeed(this.mph, isRacing);
     if (moving) {
       const len = Math.hypot(moveX, moveZ);
       const nx = moveX / len;
@@ -1490,7 +1491,7 @@ export class SpeedArenaEngine {
       this.walkDistance += stepDelta;
       if (this.grounded) {
         soundEngine.playFootstep(Math.min(1, worldSpeed / 40));
-        if (this.settings.speedTrails && this.mph > 40 && Math.random() < dt * 14) {
+        if (this.settings.speedTrails && isRacing && this.mph > 40 && Math.random() < dt * 14) {
           this.spawnParticles(this.playerPos, shoe.trailColor, 1);
         }
       }
@@ -1660,7 +1661,8 @@ export class SpeedArenaEngine {
       return;
     }
 
-    const targetFov = 60 + Math.min(18, Math.max(0, (this.mph - 15) * 0.08));
+    const isRacing = this.raceActive || this.playerPos.z <= ARENA_CONSTANTS.raceStartZ;
+    const targetFov = isRacing ? 60 + Math.min(18, Math.max(0, (this.mph - 15) * 0.08)) : 60;
     this.camera.fov = THREE.MathUtils.damp(this.camera.fov, targetFov, 7, dt);
     this.camera.updateProjectionMatrix();
 

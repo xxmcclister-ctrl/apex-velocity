@@ -135,6 +135,7 @@ export const ARENA_CONSTANTS = {
   interactionRadius: 4.2,
   eggUiRadius: 5.8,
   petIndexPosition: { x: 24.5, y: 0.08, z: 5.5 } as Vec3,
+  normalWalkSpeed: 16,
   defaultMaxEquippedPets: 3,
   defaultMaxPetStorage: 50,
 };
@@ -615,7 +616,10 @@ export function calculateTrainingGain(
   return baseMphPerSecond * Math.max(1, shoeMultiplier) * Math.max(1, bonusMultiplier) * dt;
 }
 
-export function calculateWorldMoveSpeed(mph: number): number {
+export function calculateWorldMoveSpeed(mph: number, isRacing = true): number {
+  if (!isRacing) {
+    return ARENA_CONSTANTS.normalWalkSpeed;
+  }
   const safeMph = Math.max(1, Number.isFinite(mph) ? mph : 1);
   return Math.min(3400, 65 + Math.pow(safeMph, 0.74) * 5.2);
 }

@@ -5,6 +5,9 @@ import {
   GAMEPASS_CATALOG,
   GamepassItem,
   PARTNER_STATIONS,
+  PET_CATALOG,
+  PET_RARITIES,
+  PetRarity,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
@@ -19,13 +22,17 @@ import {
   CrownVipIcon,
   DoubleWinsTrophyIcon,
   EggHatchIcon,
+  FastHatchEggIcon,
   GoldTrophyIcon,
+  IndexBookIcon,
   PadlockIcon,
   PawSlotIcon,
   PetCritterSprite,
   PlusPetsBadgeIcon,
   RainbowMagicEggIcon,
+  SecretSilhouetteIcon,
   ShopBasketIcon,
+  SixHatchIcon,
   SortArrowIcon,
   SpeedSneakerIcon,
   TrashBinIcon,
@@ -33,7 +40,7 @@ import {
 } from './GameHudIcons';
 import { SimulatorModalShell } from './SimulatorModalShell';
 
-export type CenterPanelKey = 'belts' | 'pets' | 'track' | 'shoes' | 'allies' | 'shop' | null;
+export type CenterPanelKey = 'belts' | 'pets' | 'index' | 'track' | 'shoes' | 'allies' | 'shop' | 'settings' | null;
 
 interface CenterModalsContentProps {
   activePanel: CenterPanelKey;
@@ -74,23 +81,39 @@ const BELT_GRADIENTS = [
 function renderGamepassIcon(iconType: GamepassItem['iconType']) {
   switch (iconType) {
     case 'speed':
-      return <SpeedSneakerIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <SpeedSneakerIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'wins':
-      return <DoubleWinsTrophyIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <DoubleWinsTrophyIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'lucky':
-      return <CloverLuckIcon color="#4ade80" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <CloverLuckIcon color="#4ade80" className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'extra-lucky':
-      return <CloverLuckIcon color="#38bdf8" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <CloverLuckIcon color="#38bdf8" className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'ultra-lucky':
-      return <CloverLuckIcon color="#e879f9" className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <CloverLuckIcon color="#e879f9" className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'secret-hunter':
+      return <SecretSilhouetteIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'fast-hatch':
+      return <FastHatchEggIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
+    case 'six-hatch':
+      return <SixHatchIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'vip':
-      return <CrownVipIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <CrownVipIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'pets':
-      return <PlusPetsBadgeIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <PlusPetsBadgeIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
     case 'magic':
-      return <RainbowMagicEggIcon className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_2px_0_#090e1a]" />;
+      return <RainbowMagicEggIcon className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_2px_0_#090e1a]" />;
   }
 }
+
+const RARITY_TAB_GRADIENTS: Record<PetRarity, string> = {
+  Common: 'from-sky-400 to-blue-600',
+  Rare: 'from-lime-400 to-green-600',
+  Epic: 'from-fuchsia-400 to-purple-600',
+  Legendary: 'from-yellow-300 to-amber-500',
+  Mythic: 'from-violet-400 to-purple-700',
+  Exotic: 'from-rose-400 to-red-600',
+  Secret: 'from-emerald-300 to-green-600',
+};
 
 export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
   activePanel,
@@ -115,6 +138,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [petMode, setPetMode] = useState<'equip' | 'lock' | 'delete'>('equip');
   const [petSortDesc, setPetSortDesc] = useState(true);
+  const [selectedRarity, setSelectedRarity] = useState<PetRarity>('Common');
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -186,13 +210,111 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
     </label>
   );
 
+  if (activePanel === 'index') {
+    const totalVariants = PET_CATALOG.length * 3;
+    const discoveredCount = Object.values(hud.discoveredPetVariants).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    );
+    const rarityPets = PET_CATALOG.filter((p) => p.rarity === selectedRarity);
+
+    return (
+      <SimulatorModalShell
+        open
+        title="Index"
+        titleId="sim-index-title"
+        maxWidthClass="max-w-[540px]"
+        onClose={() => {
+          setSearchQuery('');
+          onClose();
+        }}
+        headerControls={
+          <div className="flex items-center gap-1.5 rounded-full bg-slate-100 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 sm:px-3.5 py-1">
+            <IndexBookIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+            <span className="font-display font-extrabold text-xs sm:text-base text-fuchsia-400 hud-text-stroke-sm tabular-nums whitespace-nowrap">
+              {discoveredCount}/{totalVariants} Discovered
+            </span>
+            <GoldTrophyIcon className="w-5 h-5 shrink-0 ml-0.5" />
+            <span className="font-display font-extrabold text-xs sm:text-base text-amber-400 hud-text-stroke-sm tabular-nums whitespace-nowrap">
+              +{discoveredCount}%
+            </span>
+          </div>
+        }
+      >
+        <div className="flex h-full min-h-0 pt-1">
+          {/* Left Rarity Tabs */}
+          <div className="sim-scroll w-[34%] sm:w-[31%] shrink-0 overflow-y-auto pr-2 flex flex-col gap-1.5">
+            {PET_RARITIES.map((rarity) => {
+              const active = selectedRarity === rarity;
+              return (
+                <button
+                  key={rarity}
+                  type="button"
+                  onClick={() => setSelectedRarity(rarity)}
+                  className={`relative overflow-hidden rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b ${
+                    RARITY_TAB_GRADIENTS[rarity]
+                  } py-2 px-2 text-center font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm cursor-pointer transition-transform active:translate-y-0.5 ${
+                    active ? 'ring-2 ring-white brightness-110 scale-[1.02]' : 'opacity-90 hover:opacity-100'
+                  }`}
+                >
+                  {rarity}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Thick Vertical Black Divider */}
+          <div className="w-[3.5px] bg-slate-950 rounded-full shrink-0 my-0.5" />
+
+          {/* Right Pet Discovery Grid */}
+          <div className="sim-scroll flex-1 overflow-y-auto pl-2.5 pr-1">
+            <div className="grid grid-cols-3 gap-2 pb-1">
+              {rarityPets.map((entry) => {
+                const discoveredVars = hud.discoveredPetVariants[entry.id] || [];
+                const count = discoveredVars.length;
+                const isDiscovered = count > 0;
+                return (
+                  <div
+                    key={entry.id}
+                    title={
+                      isDiscovered
+                        ? `${entry.name} (${entry.rarity}) · +${Math.round(entry.bonusMph * 100)}%`
+                        : `Undiscovered ${entry.rarity} Pet`
+                    }
+                    className="relative aspect-square rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b from-sky-400 to-blue-600 flex flex-col items-center justify-center p-1 overflow-hidden"
+                  >
+                    <PetCritterSprite
+                      bodyColor={entry.bodyColor}
+                      crestColor={entry.crestColor}
+                      speciesIndex={entry.speciesIndex}
+                      silhouette={!isDiscovered}
+                      className="w-12 h-12 sm:w-14 sm:h-14 -mt-1"
+                    />
+                    {!isDiscovered && (
+                      <span className="absolute inset-0 flex items-center justify-center pb-2 font-display font-extrabold text-2xl sm:text-3xl text-white hud-text-stroke-sm pointer-events-none">
+                        ?
+                      </span>
+                    )}
+                    <span className="absolute bottom-0.5 inset-x-0 text-center font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm leading-none tabular-nums">
+                      {count}/3
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </SimulatorModalShell>
+    );
+  }
+
   if (activePanel === 'shop') {
     return (
       <SimulatorModalShell
         open
         title="Shop"
         titleId="sim-shop-title"
-        maxWidthClass="max-w-3xl"
+        maxWidthClass="max-w-[520px]"
         onClose={() => {
           setSearchQuery('');
           onClose();
@@ -217,7 +339,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </>
         }
       >
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 pb-2" data-testid="shop-gamepass-grid">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 pb-2" data-testid="shop-gamepass-grid">
           {filteredGamepasses.map((pass) => {
             const owned = hud.ownedGamepassIds.includes(pass.id);
             const canAfford = hud.wins >= pass.winCost;
@@ -445,7 +567,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           )}
 
           {filteredPets.length > 0 ? (
-            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {filteredPets.map((pet) => (
                 <button
                   key={pet.id}
@@ -473,6 +595,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                   <PetCritterSprite
                     bodyColor={pet.bodyColor}
                     crestColor={pet.crestColor}
+                    speciesIndex={pet.speciesIndex}
                     className="w-12 h-12 sm:w-14 sm:h-14"
                   />
                   <span className="absolute bottom-1 right-1.5 font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm leading-none tabular-nums">
@@ -566,7 +689,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </>
         }
       >
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1 pb-2">
+        <div className="grid grid-cols-3 gap-2.5 pt-1 pb-2">
           {filteredBelts.map((tm, idx) => {
             const locked = hud.mph < tm.requiredMph;
             const active = hud.activeTreadmillName === tm.name;
@@ -646,7 +769,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </>
         }
       >
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-2">
+        <div className="grid grid-cols-2 gap-2.5 pt-1 pb-2">
           {filteredShoes.map((shoe) => {
             const owned = hud.ownedShoeIds.includes(shoe.id);
             const equipped = hud.equippedShoeId === shoe.id;
@@ -812,7 +935,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         </>
       }
     >
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 pb-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 pb-2">
         {filteredMilestones.map((m, idx) => (
           <div
             key={m.id}

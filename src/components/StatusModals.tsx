@@ -30,7 +30,8 @@ export const StatusModals: React.FC<StatusModalsProps> = ({
         title="Paused"
         titleId="pause-modal-title"
         onClose={onResume}
-        maxWidthClass="max-w-md"
+        maxWidthClass="max-w-[380px]"
+        heightClass="h-auto"
       >
         <div className="text-center pt-1 pb-2">
           <p className="text-sm font-bold text-slate-700 mb-5">
@@ -74,7 +75,8 @@ export const StatusModals: React.FC<StatusModalsProps> = ({
         title="Finish!"
         titleId="finish-modal-title"
         onClose={onContinueTraining}
-        maxWidthClass="max-w-lg"
+        maxWidthClass="max-w-[440px]"
+        heightClass="h-auto"
         footer={
           <button
             type="button"

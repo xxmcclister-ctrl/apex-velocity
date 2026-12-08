@@ -34,6 +34,30 @@ export interface ShoeUpgrade {
   trailColor: string;
 }
 
+export type PetRarity =
+  | 'Common'
+  | 'Rare'
+  | 'Epic'
+  | 'Legendary'
+  | 'Mythic'
+  | 'Exotic'
+  | 'Secret';
+
+export interface PetCatalogEntry {
+  id: string;
+  name: string;
+  rarity: PetRarity;
+  speciesIndex: number;
+  bodyColor: string;
+  crestColor: string;
+  bonusMph: number;
+}
+
+export interface EggPetDrop {
+  petId: string;
+  chancePercent: number;
+}
+
 export interface EggStation {
   id: string;
   name: string;
@@ -42,6 +66,7 @@ export interface EggStation {
   petBonusMph: number;
   shellColor: string;
   spotColor: string;
+  drops: EggPetDrop[];
 }
 
 export interface PartnerStation {
@@ -59,7 +84,18 @@ export interface GamepassItem {
   description: string;
   winCost: number;
   gradient: string;
-  iconType: 'speed' | 'wins' | 'lucky' | 'extra-lucky' | 'ultra-lucky' | 'vip' | 'pets' | 'magic';
+  iconType:
+    | 'speed'
+    | 'wins'
+    | 'lucky'
+    | 'extra-lucky'
+    | 'ultra-lucky'
+    | 'vip'
+    | 'pets'
+    | 'magic'
+    | 'secret-hunter'
+    | 'fast-hatch'
+    | 'six-hatch';
 }
 
 export interface WorldPortal {
@@ -80,7 +116,7 @@ export interface TrackMilestone {
 }
 
 export interface InteractiveZone {
-  type: 'treadmill' | 'shoe' | 'egg' | 'partner' | 'race-start' | 'portal';
+  type: 'treadmill' | 'shoe' | 'egg' | 'partner' | 'race-start' | 'portal' | 'pet-index';
   id: string;
   label: string;
   sublabel: string;
@@ -97,6 +133,8 @@ export const ARENA_CONSTANTS = {
   trackBounds: { minX: -7.2, maxX: 7.2, minZ: -26040, maxZ: -24 } as Bounds2D,
   playerRadius: 0.75,
   interactionRadius: 4.2,
+  eggUiRadius: 5.8,
+  petIndexPosition: { x: 24.5, y: 0.08, z: 5.5 } as Vec3,
   defaultMaxEquippedPets: 3,
   defaultMaxPetStorage: 50,
 };
@@ -281,7 +319,60 @@ export const SHOE_UPGRADES: ShoeUpgrade[] = [
   },
 ];
 
-// Right Red Carpet Strip (Front): Pet Eggs
+export const PET_RARITIES: PetRarity[] = [
+  'Common',
+  'Rare',
+  'Epic',
+  'Legendary',
+  'Mythic',
+  'Exotic',
+  'Secret',
+];
+
+export const PET_CATALOG: PetCatalogEntry[] = [
+  // Common (Blue)
+  { id: 'cat-pup', name: 'Starter Pup', rarity: 'Common', speciesIndex: 0, bodyColor: '#d97706', crestColor: '#fbbf24', bonusMph: 0.1 },
+  { id: 'cat-bunny', name: 'Cloud Bunny', rarity: 'Common', speciesIndex: 1, bodyColor: '#f8fafc', crestColor: '#fb7185', bonusMph: 0.2 },
+  { id: 'cat-bot', name: 'Volt Cube', rarity: 'Common', speciesIndex: 2, bodyColor: '#334155', crestColor: '#f97316', bonusMph: 0.25 },
+  { id: 'cat-shiba', name: 'Sun Shiba', rarity: 'Common', speciesIndex: 3, bodyColor: '#fde68a', crestColor: '#f59e0b', bonusMph: 0.3 },
+  { id: 'cat-bear', name: 'Frost Cub', rarity: 'Common', speciesIndex: 4, bodyColor: '#e2e8f0', crestColor: '#ef4444', bonusMph: 0.35 },
+  { id: 'cat-hound', name: 'Dash Hound', rarity: 'Common', speciesIndex: 0, bodyColor: '#b45309', crestColor: '#fde047', bonusMph: 0.4 },
+  { id: 'cat-mouse', name: 'Sprint Mouse', rarity: 'Common', speciesIndex: 5, bodyColor: '#94a3b8', crestColor: '#f472b6', bonusMph: 0.45 },
+  { id: 'cat-crate', name: 'Crate Pup', rarity: 'Common', speciesIndex: 2, bodyColor: '#92400e', crestColor: '#facc15', bonusMph: 0.5 },
+
+  // Rare (Green)
+  { id: 'cat-deer', name: 'Ember Deer', rarity: 'Rare', speciesIndex: 6, bodyColor: '#1e293b', crestColor: '#fb923c', bonusMph: 0.65 },
+  { id: 'cat-jade', name: 'Jade Hopper', rarity: 'Rare', speciesIndex: 1, bodyColor: '#22c55e', crestColor: '#bef264', bonusMph: 0.75 },
+  { id: 'cat-spark', name: 'Spark Fox', rarity: 'Rare', speciesIndex: 3, bodyColor: '#0ea5e9', crestColor: '#fde047', bonusMph: 0.85 },
+  { id: 'cat-armored', name: 'Iron Crate', rarity: 'Rare', speciesIndex: 2, bodyColor: '#78350f', crestColor: '#cbd5e1', bonusMph: 0.95 },
+
+  // Epic (Magenta/Purple)
+  { id: 'cat-bat', name: 'Shadow Bat', rarity: 'Epic', speciesIndex: 7, bodyColor: '#1e1b4b', crestColor: '#a855f7', bonusMph: 1.2 },
+  { id: 'cat-crab', name: 'Turbo Crab', rarity: 'Epic', speciesIndex: 8, bodyColor: '#ef4444', crestColor: '#fb7185', bonusMph: 1.45 },
+  { id: 'cat-nebula', name: 'Nebula Pup', rarity: 'Epic', speciesIndex: 0, bodyColor: '#7e22ce', crestColor: '#38bdf8', bonusMph: 1.65 },
+  { id: 'cat-pulse', name: 'Pulse Lynx', rarity: 'Epic', speciesIndex: 3, bodyColor: '#ec4899', crestColor: '#fde047', bonusMph: 1.85 },
+
+  // Legendary (Gold)
+  { id: 'cat-golem', name: 'Crystal Golem', rarity: 'Legendary', speciesIndex: 9, bodyColor: '#94a3b8', crestColor: '#c084fc', bonusMph: 2.4 },
+  { id: 'cat-arachnid', name: 'Cyber Spider', rarity: 'Legendary', speciesIndex: 8, bodyColor: '#0f172a', crestColor: '#38bdf8', bonusMph: 2.9 },
+  { id: 'cat-solar', name: 'Solar Drake', rarity: 'Legendary', speciesIndex: 6, bodyColor: '#f59e0b', crestColor: '#fef08a', bonusMph: 3.4 },
+  { id: 'cat-lion', name: 'Gold Lion', rarity: 'Legendary', speciesIndex: 4, bodyColor: '#fbbf24', crestColor: '#f97316', bonusMph: 3.8 },
+
+  // Mythic (Purple)
+  { id: 'cat-inferno', name: 'Inferno Mech', rarity: 'Mythic', speciesIndex: 8, bodyColor: '#dc2626', crestColor: '#facc15', bonusMph: 4.8 },
+  { id: 'cat-void', name: 'Void Stag', rarity: 'Mythic', speciesIndex: 6, bodyColor: '#312e81', crestColor: '#e879f9', bonusMph: 5.5 },
+  { id: 'cat-astro', name: 'Astro Bear', rarity: 'Mythic', speciesIndex: 4, bodyColor: '#6d28d9', crestColor: '#38bdf8', bonusMph: 6.2 },
+
+  // Exotic (Red)
+  { id: 'cat-apex', name: 'Apex Dragon', rarity: 'Exotic', speciesIndex: 6, bodyColor: '#b91c1c', crestColor: '#fde047', bonusMph: 8.5 },
+  { id: 'cat-crimson', name: 'Crimson Fiend', rarity: 'Exotic', speciesIndex: 7, bodyColor: '#991b1b', crestColor: '#fb923c', bonusMph: 9.8 },
+
+  // Secret (Emerald)
+  { id: 'cat-velocity', name: 'Velocity Phantom', rarity: 'Secret', speciesIndex: 9, bodyColor: '#10b981', crestColor: '#fef08a', bonusMph: 15.0 },
+  { id: 'cat-hyper', name: 'Hyperion Core', rarity: 'Secret', speciesIndex: 2, bodyColor: '#059669', crestColor: '#38bdf8', bonusMph: 20.0 },
+];
+
+// Right Red Carpet Strip (Front): Pet Eggs (each with 9 drops for 3x3 floating Egg UI)
 export const EGG_STATIONS: EggStation[] = [
   {
     id: 'egg-meadow',
@@ -291,6 +382,17 @@ export const EGG_STATIONS: EggStation[] = [
     petBonusMph: 0.4,
     shellColor: '#38bdf8',
     spotColor: '#e0f2fe',
+    drops: [
+      { petId: 'cat-pup', chancePercent: 28.01 },
+      { petId: 'cat-bunny', chancePercent: 25 },
+      { petId: 'cat-shiba', chancePercent: 23 },
+      { petId: 'cat-bear', chancePercent: 18 },
+      { petId: 'cat-deer', chancePercent: 5.6 },
+      { petId: 'cat-bat', chancePercent: 0.25 },
+      { petId: 'cat-golem', chancePercent: 0.1 },
+      { petId: 'cat-inferno', chancePercent: 0.03 },
+      { petId: 'cat-velocity', chancePercent: 0.01 },
+    ],
   },
   {
     id: 'egg-golden',
@@ -300,6 +402,17 @@ export const EGG_STATIONS: EggStation[] = [
     petBonusMph: 1.2,
     shellColor: '#f59e0b',
     spotColor: '#fef3c7',
+    drops: [
+      { petId: 'cat-hound', chancePercent: 28.01 },
+      { petId: 'cat-mouse', chancePercent: 25 },
+      { petId: 'cat-jade', chancePercent: 23 },
+      { petId: 'cat-armored', chancePercent: 18 },
+      { petId: 'cat-bat', chancePercent: 5.6 },
+      { petId: 'cat-golem', chancePercent: 0.25 },
+      { petId: 'cat-arachnid', chancePercent: 0.1 },
+      { petId: 'cat-crab', chancePercent: 0.03 },
+      { petId: 'cat-hyper', chancePercent: 0.01 },
+    ],
   },
 ];
 
@@ -372,6 +485,30 @@ export const GAMEPASS_CATALOG: GamepassItem[] = [
     winCost: 60,
     gradient: 'from-fuchsia-400 to-pink-600',
     iconType: 'ultra-lucky',
+  },
+  {
+    id: 'gp-secret-hunter',
+    name: 'Secret Hunter',
+    description: 'x3 Secret & Exotic pet hatch chance!',
+    winCost: 85,
+    gradient: 'from-slate-600 to-slate-900',
+    iconType: 'secret-hunter',
+  },
+  {
+    id: 'gp-fast-hatch',
+    name: 'Fast Hatch',
+    description: '2x Faster egg hatching speed!',
+    winCost: 18,
+    gradient: 'from-violet-400 to-purple-700',
+    iconType: 'fast-hatch',
+  },
+  {
+    id: 'gp-six-hatch',
+    name: 'Six Hatch',
+    description: 'Open 6 eggs at once instead of 3!',
+    winCost: 50,
+    gradient: 'from-emerald-400 to-green-600',
+    iconType: 'six-hatch',
   },
   {
     id: 'gp-vip',
@@ -569,6 +706,21 @@ export function findNearestInteractiveZone(
         distance: d,
       };
     }
+  }
+
+  const indexBoothDist = Math.hypot(
+    x - ARENA_CONSTANTS.petIndexPosition.x,
+    z - ARENA_CONSTANTS.petIndexPosition.z
+  );
+  if (indexBoothDist < bestDist) {
+    bestDist = indexBoothDist;
+    best = {
+      type: 'pet-index',
+      id: 'pet-index',
+      label: 'Open Pet Index',
+      sublabel: 'View discovered pets & bonus %',
+      distance: indexBoothDist,
+    };
   }
 
   const raceGateDist = Math.abs(z - ARENA_CONSTANTS.raceStartZ);

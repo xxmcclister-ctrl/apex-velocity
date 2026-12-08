@@ -9,6 +9,8 @@ interface SimulatorModalShellProps {
   headerControls?: React.ReactNode;
   footer?: React.ReactNode;
   maxWidthClass?: string;
+  heightClass?: string;
+  theme?: 'light' | 'dark';
   children: React.ReactNode;
 }
 
@@ -19,7 +21,9 @@ export const SimulatorModalShell: React.FC<SimulatorModalShellProps> = ({
   onClose,
   headerControls,
   footer,
-  maxWidthClass = 'max-w-[700px]',
+  maxWidthClass = 'max-w-[520px]',
+  heightClass = 'h-[min(80vh,500px)]',
+  theme = 'light',
   children,
 }) => {
   useEffect(() => {
@@ -47,11 +51,13 @@ export const SimulatorModalShell: React.FC<SimulatorModalShellProps> = ({
       }}
     >
       <div className={`relative w-full ${maxWidthClass} my-6`}>
-        {/* White Diamond-Patterned Centered Frame */}
+        {/* Square-Proportioned Diamond-Patterned Centered Frame */}
         <div
-          className={`relative rounded-2xl sim-diamond-bg border-[3.5px] border-slate-950 shadow-[0_7px_0_#090e1a] pt-7 ${
+          className={`relative rounded-2xl ${
+            theme === 'dark' ? 'sim-diamond-bg-dark' : 'sim-diamond-bg'
+          } border-[3.5px] border-slate-950 shadow-[0_7px_0_#090e1a] pt-7 ${
             footer ? 'pb-3' : 'pb-4'
-          } px-3 sm:px-5 flex flex-col max-h-[80vh]`}
+          } px-3 sm:px-4 flex flex-col ${heightClass}`}
         >
           {/* Straddling Top Header Row */}
           <div className="absolute -top-5 left-3 right-3 sm:left-4 sm:right-4 flex items-center justify-between gap-2 pointer-events-none z-10">
@@ -77,11 +83,11 @@ export const SimulatorModalShell: React.FC<SimulatorModalShellProps> = ({
           </div>
 
           {/* Scrollable Body */}
-          <div className="sim-scroll flex-1 overflow-y-auto pr-1 sm:pr-2 min-h-[160px]">
+          <div className="sim-scroll flex-1 overflow-y-auto pr-1 sm:pr-1.5 min-h-0">
             {children}
           </div>
 
-          {/* In-Flow Straddling Bottom Action Bar (never overlaps body content when wrapped on mobile) */}
+          {/* In-Flow Straddling Bottom Action Bar */}
           {footer && (
             <div className="relative z-10 pt-2.5 -mb-7 flex flex-wrap items-center justify-between gap-2">
               {footer}

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
+import { CenterPanelKey } from './components/CenterModalsContent';
 import { LuauStudioModal } from './components/LuauStudioModal';
 import { PlayingHud } from './components/PlayingHud';
 import { StatusModals } from './components/StatusModals';
 import { TitleOverlay } from './components/TitleOverlay';
 import {
+  DEFAULT_GAME_SETTINGS,
+  EggScreenAnchor,
   GameModeState,
   HudSnapshot,
   LightingPreset,
@@ -19,6 +22,10 @@ const INITIAL_HUD: HudSnapshot = {
   petCount: 0,
   petBonusMultiplier: 1,
   ownedPets: [],
+  discoveredPetVariants: { 'cat-pup': ['normal'] },
+  autoDeletePetIds: [],
+  nearbyEggId: null,
+  autoHatchEggId: null,
   maxEquippedPets: 3,
   maxPetStorage: 50,
   partnerCount: 0,
@@ -41,6 +48,7 @@ const INITIAL_HUD: HudSnapshot = {
   lightingPreset: 'day',
   lastFinish: null,
   toastMessage: null,
+  settings: DEFAULT_GAME_SETTINGS,
 };
 
 const LIGHTING_ORDER: LightingPreset[] = ['day', 'sunset', 'twilight'];
@@ -48,11 +56,13 @@ const LIGHTING_ORDER: LightingPreset[] = ['day', 'sunset', 'twilight'];
 export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<SpeedArenaEngine | null>(null);
+  const eggOverlayRef = useRef<HTMLDivElement | null>(null);
 
   const [gameState, setGameState] = useState<GameModeState>('title');
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [muted, setMuted] = useState(false);
   const [luauOpen, setLuauOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<CenterPanelKey>(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -63,6 +73,23 @@ export default function App() {
       (snapshot) => setHud(snapshot),
       (nextState) => setGameState(nextState)
     );
+    engine.setUiCallbacks({
+      onOpenIndex: () => setActivePanel('index'),
+      onEggOverlayPosition: (anchor: EggScreenAnchor | null) => {
+        const el = eggOverlayRef.current;
+        if (!el) return;
+        if (!anchor || !anchor.visible) {
+          el.style.transform = 'translate3d(-9999px, -9999px, 0)';
+          return;
+        }
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const padX = vw < 640 ? 195 : 225;
+        const clampedX = Math.max(padX, Math.min(vw - padX, anchor.x));
+        const clampedY = Math.max(335, Math.min(vh - 90, anchor.y));
+        el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      },
+    });
     engineRef.current = engine;
 
     const params = new URLSearchParams(window.location.search);
@@ -129,6 +156,9 @@ export default function App() {
         <PlayingHud
           hud={hud}
           muted={muted}
+          activePanel={activePanel}
+          onChangeActivePanel={setActivePanel}
+          eggOverlayRef={eggOverlayRef}
           onToggleMute={toggleMute}
           onPause={() => engineRef.current?.setGameState('paused')}
           onToggleCamera={() => engineRef.current?.toggleCameraMode()}
@@ -142,7 +172,9 @@ export default function App() {
           onToggleAutoRace={() => engineRef.current?.toggleAutoRace()}
           onToggleAutoTrain={() => engineRef.current?.toggleAutoTrain()}
           onSelectShoe={(id) => engineRef.current?.selectOrBuyShoe(id)}
-          onHatchEgg={(id) => engineRef.current?.hatchEgg(id)}
+          onHatchEgg={(id, count) => engineRef.current?.hatchEgg(id, count)}
+          onToggleAutoHatch={(id) => engineRef.current?.toggleAutoHatch(id)}
+          onToggleAutoDeletePet={(catalogId) => engineRef.current?.toggleAutoDeletePet(catalogId)}
           onToggleEquipPet={(petId) => engineRef.current?.toggleEquipPet(petId)}
           onEquipBestPets={() => engineRef.current?.equipBestPets()}
           onUnequipAllPets={() => engineRef.current?.unequipAllPets()}
@@ -152,6 +184,8 @@ export default function App() {
           onUpgradePetStorage={() => engineRef.current?.upgradePetStorage()}
           onRecruitPartner={(id) => engineRef.current?.recruitPartner(id)}
           onBuyGamepass={(passId) => engineRef.current?.buyGamepass(passId)}
+          onUpdateSettings={(patch) => engineRef.current?.updateSettings(patch)}
+          onSelectLighting={(preset) => engineRef.current?.setLightingPreset(preset)}
         />
       )}
 

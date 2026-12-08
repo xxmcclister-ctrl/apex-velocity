@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Camera,
   Crosshair,
   Pause,
   Plus,
   RotateCcw,
+  Settings,
   Sun,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { SHOE_UPGRADES } from '../map/mapBlueprint';
-import { HudSnapshot, LightingPreset } from '../three/SpeedArenaEngine';
+import { GameSettings, HudSnapshot, LightingPreset } from '../three/SpeedArenaEngine';
 import { CenterModalsContent, CenterPanelKey } from './CenterModalsContent';
+import { FloatingEggHatchOverlay } from './FloatingEggHatchOverlay';
+import { SettingsModal } from './SettingsModal';
 import {
   AllyRunnerIcon,
   AutoTrainShoeIcon,
@@ -20,6 +23,7 @@ import {
   CompanionPupIcon,
   CrownVipIcon,
   GoldTrophyIcon,
+  IndexBookIcon,
   ShopBasketIcon,
   SpeedSneakerIcon,
   StudioCodeCubeIcon,
@@ -31,6 +35,9 @@ import { RaceTrackProgressBar } from './RaceTrackProgressBar';
 interface PlayingHudProps {
   hud: HudSnapshot;
   muted: boolean;
+  activePanel: CenterPanelKey;
+  onChangeActivePanel: (panel: CenterPanelKey) => void;
+  eggOverlayRef: React.RefObject<HTMLDivElement | null>;
   onToggleMute: () => void;
   onPause: () => void;
   onToggleCamera: () => void;
@@ -44,7 +51,9 @@ interface PlayingHudProps {
   onToggleAutoRace: () => void;
   onToggleAutoTrain: () => void;
   onSelectShoe: (id: string) => void;
-  onHatchEgg: (id: string) => void;
+  onHatchEgg: (id: string, count?: number) => void;
+  onToggleAutoHatch: (id: string) => void;
+  onToggleAutoDeletePet: (catalogId: string) => void;
   onToggleEquipPet: (petId: string) => void;
   onEquipBestPets: () => void;
   onUnequipAllPets: () => void;
@@ -54,6 +63,8 @@ interface PlayingHudProps {
   onUpgradePetStorage: () => void;
   onRecruitPartner: (id: string) => void;
   onBuyGamepass: (passId: string) => void;
+  onUpdateSettings: (patch: Partial<GameSettings>) => void;
+  onSelectLighting: (preset: LightingPreset) => void;
 }
 
 const LIGHTING_LABELS: Record<LightingPreset, string> = {
@@ -65,6 +76,9 @@ const LIGHTING_LABELS: Record<LightingPreset, string> = {
 export const PlayingHud: React.FC<PlayingHudProps> = ({
   hud,
   muted,
+  activePanel,
+  onChangeActivePanel,
+  eggOverlayRef,
   onToggleMute,
   onPause,
   onToggleCamera,
@@ -79,6 +93,8 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
   onToggleAutoTrain,
   onSelectShoe,
   onHatchEgg,
+  onToggleAutoHatch,
+  onToggleAutoDeletePet,
   onToggleEquipPet,
   onEquipBestPets,
   onUnequipAllPets,
@@ -88,9 +104,9 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
   onUpgradePetStorage,
   onRecruitPartner,
   onBuyGamepass,
+  onUpdateSettings,
+  onSelectLighting,
 }) => {
-  const [activePanel, setActivePanel] = useState<CenterPanelKey>(null);
-
   const equippedShoe = SHOE_UPGRADES.find((s) => s.id === hud.equippedShoeId) || SHOE_UPGRADES[0];
   const speedPassMult = hud.ownedGamepassIds.includes('gp-2x-speed') ? 2 : 1;
   const vipSpeedMult = hud.ownedGamepassIds.includes('gp-vip') ? 1.5 : 1;
@@ -107,7 +123,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
   );
 
   const togglePanel = (key: Exclude<CenterPanelKey, null>) => {
-    setActivePanel((prev) => (prev === key ? null : key));
+    onChangeActivePanel(activePanel === key ? null : key);
   };
 
   return (
@@ -210,6 +226,26 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
           )}
         </div>
       </div>
+
+      {/* Top-Right Small Settings Button */}
+      <button
+        type="button"
+        tabIndex={-1}
+        data-testid="settings-btn"
+        aria-label="Open Settings"
+        title="Settings"
+        onClick={(e) => {
+          e.currentTarget.blur();
+          togglePanel('settings');
+        }}
+        className={`fixed top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex items-center justify-center cursor-pointer transition-transform active:translate-y-0.5 ${
+          activePanel === 'settings'
+            ? 'bg-sky-400 text-slate-950 ring-2 ring-white'
+            : 'bg-slate-900/90 hover:bg-slate-800 text-slate-100'
+        }`}
+      >
+        <Settings className="w-5 h-5" />
+      </button>
 
       {/* Middle Row: Left Arcade Feature Tiles & Right Speed/Wins Trackers */}
       <div className="flex items-center justify-between gap-2 my-auto">
@@ -324,14 +360,31 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             tabIndex={-1}
             onClick={(e) => {
               e.currentTarget.blur();
-              setActivePanel(null);
+              togglePanel('index');
+            }}
+            className={`relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl border-[2.5px] border-slate-950 shadow-[0_3px_0_#090e1a] flex flex-col items-center justify-center transition-transform active:translate-y-0.5 cursor-pointer bg-gradient-to-b from-fuchsia-300 to-purple-600 ${
+              activePanel === 'index' ? 'ring-2 ring-white scale-[1.03]' : 'hover:brightness-105'
+            }`}
+          >
+            <IndexBookIcon className="w-8 h-8 sm:w-9 sm:h-9 -mt-0.5" />
+            <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none">
+              Index
+            </span>
+          </button>
+
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onChangeActivePanel(null);
               onOpenLuau();
             }}
-            className="col-span-2 relative h-11 sm:h-12 rounded-xl p-[2.5px] bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 hover:brightness-105 cursor-pointer"
+            className="relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl p-[2.5px] bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 hover:brightness-105 cursor-pointer"
           >
-            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-blue-500 flex items-center justify-center gap-1.5">
-              <StudioCodeCubeIcon className="w-6 h-6 sm:w-7 sm:h-7" />
-              <span className="font-display font-extrabold text-xs sm:text-sm text-amber-200 hud-text-stroke-sm leading-none">
+            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-blue-500 flex flex-col items-center justify-center">
+              <StudioCodeCubeIcon className="w-7 h-7 sm:w-8 sm:h-8 -mt-0.5" />
+              <span className="font-display font-extrabold text-[11px] sm:text-xs text-amber-200 hud-text-stroke-sm leading-none">
                 Studio
               </span>
             </div>
@@ -448,17 +501,29 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         </div>
       </div>
 
+      {/* Floating Egg Hatching UI hovering above nearby 3D Egg */}
+      {!activePanel && (
+        <FloatingEggHatchOverlay
+          hud={hud}
+          overlayRef={eggOverlayRef}
+          onHatchEgg={onHatchEgg}
+          onToggleAutoHatch={onToggleAutoHatch}
+          onToggleAutoDeletePet={onToggleAutoDeletePet}
+          onBuyGamepass={onBuyGamepass}
+        />
+      )}
+
       {/* Centered White Diamond-Patterned Simulator Modals */}
       <CenterModalsContent
-        activePanel={activePanel}
+        activePanel={activePanel === 'settings' ? null : activePanel}
         hud={hud}
-        onClose={() => setActivePanel(null)}
+        onClose={() => onChangeActivePanel(null)}
         onTrainTreadmill={onTrainTreadmill}
         onStartRace={onStartRace}
         onToggleAutoRace={onToggleAutoRace}
         onToggleAutoTrain={onToggleAutoTrain}
         onSelectShoe={onSelectShoe}
-        onHatchEgg={onHatchEgg}
+        onHatchEgg={(id) => onHatchEgg(id, 1)}
         onToggleEquipPet={onToggleEquipPet}
         onEquipBestPets={onEquipBestPets}
         onUnequipAllPets={onUnequipAllPets}
@@ -468,6 +533,16 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         onUpgradePetStorage={onUpgradePetStorage}
         onRecruitPartner={onRecruitPartner}
         onBuyGamepass={onBuyGamepass}
+      />
+
+      {/* Dark Settings Modal */}
+      <SettingsModal
+        open={activePanel === 'settings'}
+        settings={hud.settings}
+        lightingPreset={hud.lightingPreset}
+        onClose={() => onChangeActivePanel(null)}
+        onUpdateSettings={onUpdateSettings}
+        onSelectLighting={onSelectLighting}
       />
 
       {/* Roblox Shift Lock Center Reticle */}
@@ -490,7 +565,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
           </div>
         )}
 
-        {!hud.activeTreadmillName && !hud.raceActive && hud.nearestZone && (
+        {!hud.activeTreadmillName && !hud.raceActive && !hud.nearbyEggId && hud.nearestZone && (
           <button
             type="button"
             tabIndex={-1}

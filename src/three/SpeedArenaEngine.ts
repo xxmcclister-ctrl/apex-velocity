@@ -8,6 +8,7 @@ import {
   GAMEPASS_CATALOG,
   InteractiveZone,
   PARTNER_STATIONS,
+  PET_CATALOG,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
@@ -32,10 +33,15 @@ export interface RaceFinishSummary {
   peakMph: number;
 }
 
+export type PetVariant = 'normal' | 'golden' | 'rainbow';
+
 export interface OwnedPet {
   id: string;
+  catalogId: string;
   eggId: string;
   name: string;
+  speciesIndex: number;
+  variant: PetVariant;
   bonusMph: number;
   equipped: boolean;
   locked: boolean;
@@ -43,6 +49,31 @@ export interface OwnedPet {
   crestColor: string;
   cardGradient: string;
 }
+
+export interface EggScreenAnchor {
+  eggId: string;
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
+export interface GameSettings {
+  musicVolume: number; // 0..100
+  sfxVolume: number; // 0..100
+  showYourPets: boolean;
+  showOtherPets: boolean;
+  eggParticles: boolean;
+  speedTrails: boolean;
+}
+
+export const DEFAULT_GAME_SETTINGS: GameSettings = {
+  musicVolume: 65,
+  sfxVolume: 85,
+  showYourPets: true,
+  showOtherPets: true,
+  eggParticles: true,
+  speedTrails: true,
+};
 
 export interface HudSnapshot {
   mph: number;
@@ -52,6 +83,10 @@ export interface HudSnapshot {
   petCount: number;
   petBonusMultiplier: number;
   ownedPets: OwnedPet[];
+  discoveredPetVariants: Record<string, PetVariant[]>;
+  autoDeletePetIds: string[];
+  nearbyEggId: string | null;
+  autoHatchEggId: string | null;
   maxEquippedPets: number;
   maxPetStorage: number;
   partnerCount: number;
@@ -74,6 +109,7 @@ export interface HudSnapshot {
   lightingPreset: LightingPreset;
   lastFinish: RaceFinishSummary | null;
   toastMessage: string | null;
+  settings: GameSettings;
 }
 
 interface ParticleSlot {
@@ -148,16 +184,26 @@ export class SpeedArenaEngine {
   private ownedPets: OwnedPet[] = [
     {
       id: 'pet-starter',
+      catalogId: 'cat-pup',
       eggId: 'egg-meadow',
       name: 'Starter Pup',
+      speciesIndex: 0,
+      variant: 'normal',
       bonusMph: 0.1,
       equipped: true,
       locked: false,
-      bodyColor: '#fb923c',
-      crestColor: '#38bdf8',
-      cardGradient: 'from-fuchsia-400 to-purple-500',
+      bodyColor: '#d97706',
+      crestColor: '#fbbf24',
+      cardGradient: 'from-sky-400 to-blue-600',
     },
   ];
+  private discoveredPetVariants: Record<string, PetVariant[]> = {
+    'cat-pup': ['normal'],
+  };
+  private autoDeletePetIds: string[] = [];
+  private nearbyEggId: string | null = null;
+  private autoHatchEggId: string | null = null;
+  private autoHatchCooldown = 0;
   private maxEquippedPets = ARENA_CONSTANTS.defaultMaxEquippedPets;
   private maxPetStorage = ARENA_CONSTANTS.defaultMaxPetStorage;
   private nextPetSeq = 1;
@@ -180,9 +226,12 @@ export class SpeedArenaEngine {
 
   private toastMessage: string | null = null;
   private toastUntil = 0;
+  private settings: GameSettings = SpeedArenaEngine.loadSavedSettings();
 
   private onHudChange: (snapshot: HudSnapshot) => void;
   private onGameStateChange: (state: GameModeState) => void;
+  private onEggOverlayPosition: ((anchor: EggScreenAnchor | null) => void) | null = null;
+  private onOpenIndex: (() => void) | null = null;
   private resizeObserver: ResizeObserver;
 
   constructor(
@@ -415,11 +464,24 @@ export class SpeedArenaEngine {
     } else if (e.code === 'Space') {
       this.jumpBufferedUntil = this.elapsedSec + 0.14;
     } else if (e.code === 'KeyE') {
-      this.interactWithNearest();
+      if (this.nearbyEggId) {
+        this.hatchEgg(this.nearbyEggId, 1);
+      } else {
+        this.interactWithNearest();
+      }
     } else if (e.code === 'KeyV') {
       this.toggleCameraMode();
     } else if (e.code === 'KeyR') {
-      this.respawnAtHub();
+      if (this.nearbyEggId) {
+        const multiCount = this.ownedGamepassIds.includes('gp-six-hatch') ? 6 : 3;
+        this.hatchEgg(this.nearbyEggId, multiCount);
+      } else {
+        this.respawnAtHub();
+      }
+    } else if (e.code === 'KeyT') {
+      if (this.nearbyEggId) {
+        this.toggleAutoHatch(this.nearbyEggId);
+      }
     }
   };
 
@@ -450,8 +512,65 @@ export class SpeedArenaEngine {
     this.lastFinish = null;
     this.snapChaseCamera();
     this.setGameState('playing');
+    this.applySettingsEffects();
+    soundEngine.startMusicLoop();
     this.renderer.render(this.scene, this.camera);
     this.showToast('Step onto any Treadmill Island, or press Shift for Shift Lock!');
+  }
+
+  private static loadSavedSettings(): GameSettings {
+    try {
+      const raw = window.localStorage.getItem('apex-velocity-settings');
+      if (!raw) return { ...DEFAULT_GAME_SETTINGS };
+      const parsed = JSON.parse(raw) as Partial<GameSettings>;
+      return {
+        musicVolume:
+          typeof parsed.musicVolume === 'number'
+            ? Math.max(0, Math.min(100, parsed.musicVolume))
+            : DEFAULT_GAME_SETTINGS.musicVolume,
+        sfxVolume:
+          typeof parsed.sfxVolume === 'number'
+            ? Math.max(0, Math.min(100, parsed.sfxVolume))
+            : DEFAULT_GAME_SETTINGS.sfxVolume,
+        showYourPets:
+          typeof parsed.showYourPets === 'boolean'
+            ? parsed.showYourPets
+            : DEFAULT_GAME_SETTINGS.showYourPets,
+        showOtherPets:
+          typeof parsed.showOtherPets === 'boolean'
+            ? parsed.showOtherPets
+            : DEFAULT_GAME_SETTINGS.showOtherPets,
+        eggParticles:
+          typeof parsed.eggParticles === 'boolean'
+            ? parsed.eggParticles
+            : DEFAULT_GAME_SETTINGS.eggParticles,
+        speedTrails:
+          typeof parsed.speedTrails === 'boolean'
+            ? parsed.speedTrails
+            : DEFAULT_GAME_SETTINGS.speedTrails,
+      };
+    } catch {
+      return { ...DEFAULT_GAME_SETTINGS };
+    }
+  }
+
+  private applySettingsEffects(): void {
+    soundEngine.setMusicVolume(this.settings.musicVolume / 100);
+    soundEngine.setSfxVolume(this.settings.sfxVolume / 100);
+    const equipped = this.ownedPets.some((p) => p.equipped);
+    this.runner.petOrb.visible = equipped && this.settings.showYourPets;
+    this.runner.partnerClone.visible = Boolean(this.equippedPartnerId) && this.settings.showOtherPets;
+  }
+
+  public updateSettings(patch: Partial<GameSettings>): void {
+    this.settings = { ...this.settings, ...patch };
+    try {
+      window.localStorage.setItem('apex-velocity-settings', JSON.stringify(this.settings));
+    } catch {
+      // Ignore storage quota errors
+    }
+    this.applySettingsEffects();
+    this.emitHudSnapshot(true);
   }
 
   private snapChaseCamera(): void {
@@ -710,71 +829,226 @@ export class SpeedArenaEngine {
     const equipped = this.ownedPets.filter((p) => p.equipped);
     this.petCount = equipped.length;
     this.petBonusMultiplier = Number((1 + equipped.reduce((sum, p) => sum + p.bonusMph, 0)).toFixed(2));
-    this.runner.petOrb.visible = equipped.length > 0;
+    this.runner.petOrb.visible = equipped.length > 0 && this.settings.showYourPets;
   }
 
-  public hatchEgg(eggId: string): void {
+  public setUiCallbacks(callbacks: {
+    onEggOverlayPosition?: (anchor: EggScreenAnchor | null) => void;
+    onOpenIndex?: () => void;
+  }): void {
+    this.onEggOverlayPosition = callbacks.onEggOverlayPosition ?? null;
+    this.onOpenIndex = callbacks.onOpenIndex ?? null;
+  }
+
+  public toggleAutoDeletePet(catalogId: string): void {
+    if (this.autoDeletePetIds.includes(catalogId)) {
+      this.autoDeletePetIds = this.autoDeletePetIds.filter((id) => id !== catalogId);
+    } else {
+      this.autoDeletePetIds = [...this.autoDeletePetIds, catalogId];
+    }
+    this.emitHudSnapshot(true);
+  }
+
+  public toggleAutoHatch(eggId: string, force?: boolean): void {
+    const next = typeof force === 'boolean' ? (force ? eggId : null) : this.autoHatchEggId === eggId ? null : eggId;
+    if (next) {
+      const egg = EGG_STATIONS.find((e) => e.id === next);
+      if (!egg) return;
+      if (this.wins < egg.winCost) {
+        this.showToast(`Need ${egg.winCost - this.wins} more Wins to Auto Hatch ${egg.name}`);
+        return;
+      }
+      this.autoHatchEggId = next;
+      this.autoHatchCooldown = 0;
+      this.showToast(`Auto Hatch ON for ${egg.name}`);
+    } else {
+      this.autoHatchEggId = null;
+      this.showToast('Auto Hatch OFF');
+    }
+    this.emitHudSnapshot(true);
+  }
+
+  private rollPetFromEgg(eggId: string): {
+    catalogId: string;
+    name: string;
+    speciesIndex: number;
+    bodyColor: string;
+    crestColor: string;
+    bonusMph: number;
+    cardGradient: string;
+    variant: PetVariant;
+  } {
+    const egg = EGG_STATIONS.find((e) => e.id === eggId) || EGG_STATIONS[0];
+    let luckBoost = 1;
+    if (this.ownedGamepassIds.includes('gp-lucky')) luckBoost += 1.0;
+    if (this.ownedGamepassIds.includes('gp-extra-lucky')) luckBoost += 2.5;
+    if (this.ownedGamepassIds.includes('gp-ultra-lucky')) luckBoost += 4.0;
+    const secretMult = this.ownedGamepassIds.includes('gp-secret-hunter') ? 3 : 1;
+
+    // Weight drops: rarer slots (index >= 4) scale up with luckBoost & secretMult
+    const weighted = egg.drops.map((drop, idx) => {
+      const entry = PET_CATALOG.find((c) => c.id === drop.petId) || PET_CATALOG[0];
+      let w = drop.chancePercent;
+      if (idx >= 4) {
+        w *= luckBoost;
+      }
+      if (entry.rarity === 'Exotic' || entry.rarity === 'Secret') {
+        w *= secretMult;
+      }
+      return { drop, entry, weight: w };
+    });
+
+    const totalWeight = weighted.reduce((acc, item) => acc + item.weight, 0);
+    let r = Math.random() * totalWeight;
+    let chosen = weighted[0];
+    for (const item of weighted) {
+      r -= item.weight;
+      if (r <= 0) {
+        chosen = item;
+        break;
+      }
+    }
+
+    const hasMagic = this.ownedGamepassIds.includes('gp-magic-eggs');
+    const variantRoll = Math.random() + (luckBoost - 1) * 0.04;
+    let variant: PetVariant = 'normal';
+    let variantMult = 1;
+    let variantPrefix = '';
+    if (hasMagic && variantRoll > 0.94) {
+      variant = 'rainbow';
+      variantMult = 2.2;
+      variantPrefix = 'Rainbow ';
+    } else if ((hasMagic && variantRoll > 0.72) || variantRoll > 0.9) {
+      variant = 'golden';
+      variantMult = 1.6;
+      variantPrefix = 'Golden ';
+    }
+
+    const rarityGradientMap: Record<string, string> = {
+      Common: 'from-sky-400 to-blue-600',
+      Rare: 'from-lime-400 to-green-600',
+      Epic: 'from-fuchsia-400 to-purple-600',
+      Legendary: 'from-yellow-300 to-amber-500',
+      Mythic: 'from-violet-400 to-purple-700',
+      Exotic: 'from-rose-400 to-red-600',
+      Secret: 'from-emerald-300 to-green-600',
+    };
+
+    const cardGradient =
+      variant === 'rainbow'
+        ? 'from-rose-400 via-amber-300 to-cyan-400'
+        : variant === 'golden'
+          ? 'from-amber-300 to-orange-500'
+          : rarityGradientMap[chosen.entry.rarity] || 'from-sky-400 to-blue-600';
+
+    return {
+      catalogId: chosen.entry.id,
+      name: `${variantPrefix}${chosen.entry.name}`,
+      speciesIndex: chosen.entry.speciesIndex,
+      bodyColor: chosen.entry.bodyColor,
+      crestColor: chosen.entry.crestColor,
+      bonusMph: Number(Math.max(egg.petBonusMph, chosen.entry.bonusMph * variantMult).toFixed(2)),
+      cardGradient,
+      variant,
+    };
+  }
+
+  public hatchEgg(eggId: string, count = 1): void {
     const egg = EGG_STATIONS.find((e) => e.id === eggId);
     if (!egg) return;
+    const requested = Math.max(1, count);
     if (this.ownedPets.length >= this.maxPetStorage) {
+      this.autoHatchEggId = null;
       this.showToast(`Pet storage full (${this.maxPetStorage}/${this.maxPetStorage})! Expand storage or clear pets.`);
+      this.emitHudSnapshot(true);
       return;
     }
     if (this.wins < egg.winCost) {
+      this.autoHatchEggId = null;
       this.showToast(`Need ${egg.winCost - this.wins} more Wins to hatch ${egg.name}`);
+      this.emitHudSnapshot(true);
       return;
     }
-    this.wins -= egg.winCost;
-    const isGolden = egg.id === 'egg-golden';
-    const seq = this.nextPetSeq++;
-    const currentlyEquipped = this.ownedPets.filter((p) => p.equipped).length;
-    const autoEquip = currentlyEquipped < this.maxEquippedPets;
 
-    // Apply Lucky / Extra Lucky / Ultra Lucky / Magic Eggs Gamepass odds!
-    let luckFactor = 0;
-    if (this.ownedGamepassIds.includes('gp-lucky')) luckFactor += 0.22;
-    if (this.ownedGamepassIds.includes('gp-extra-lucky')) luckFactor += 0.35;
-    if (this.ownedGamepassIds.includes('gp-ultra-lucky')) luckFactor += 0.5;
-    const hasMagic = this.ownedGamepassIds.includes('gp-magic-eggs');
-    const roll = Math.random() + luckFactor * 0.6;
+    const affordable = Math.floor(this.wins / egg.winCost);
+    const spaceLeft = this.maxPetStorage - this.ownedPets.length;
+    const actualCount = Math.min(requested, affordable, spaceLeft);
+    if (actualCount <= 0) return;
 
-    let rarityMult = 1;
-    let rarityLabel = '';
-    let gradient = isGolden ? 'from-fuchsia-400 to-purple-500' : 'from-cyan-300 to-sky-500';
-    if (hasMagic && roll > 1.05) {
-      rarityMult = 2.2;
-      rarityLabel = 'Rainbow ';
-      gradient = 'from-rose-400 via-amber-300 to-cyan-400';
-    } else if (roll > 0.72) {
-      rarityMult = 1.6;
-      rarityLabel = 'Golden ';
-      gradient = 'from-amber-300 to-orange-500';
+    this.wins -= egg.winCost * actualCount;
+
+    const keptPets: OwnedPet[] = [];
+    let autoDeletedCount = 0;
+    let lastHatchedName = '';
+
+    for (let i = 0; i < actualCount; i++) {
+      const rolled = this.rollPetFromEgg(egg.id);
+      lastHatchedName = rolled.name;
+
+      // Record discovery in Index regardless of auto-delete
+      const existingVars = this.discoveredPetVariants[rolled.catalogId] || [];
+      if (!existingVars.includes(rolled.variant)) {
+        this.discoveredPetVariants = {
+          ...this.discoveredPetVariants,
+          [rolled.catalogId]: [...existingVars, rolled.variant],
+        };
+      }
+
+      if (this.autoDeletePetIds.includes(rolled.catalogId)) {
+        autoDeletedCount++;
+        continue;
+      }
+
+      const seq = this.nextPetSeq++;
+      const currentlyEquipped =
+        this.ownedPets.filter((p) => p.equipped).length + keptPets.filter((p) => p.equipped).length;
+      const autoEquip = currentlyEquipped < this.maxEquippedPets;
+
+      keptPets.push({
+        id: `pet-${seq}`,
+        catalogId: rolled.catalogId,
+        eggId: egg.id,
+        name: rolled.name,
+        speciesIndex: rolled.speciesIndex,
+        variant: rolled.variant,
+        bonusMph: rolled.bonusMph,
+        equipped: autoEquip,
+        locked: false,
+        bodyColor: rolled.bodyColor,
+        crestColor: rolled.crestColor,
+        cardGradient: rolled.cardGradient,
+      });
     }
 
-    const baseNames = isGolden
-      ? ['Solar Drake', 'Trophy Fox', 'Apex Dragon']
-      : ['Sprint Pup', 'Turbo Cub', 'Sky Hopper'];
-    const finalBonus = Number((egg.petBonusMph * rarityMult).toFixed(2));
-    const newPet: OwnedPet = {
-      id: `pet-${seq}`,
-      eggId: egg.id,
-      name: `${rarityLabel}${baseNames[seq % baseNames.length]}`,
-      bonusMph: finalBonus,
-      equipped: autoEquip,
-      locked: false,
-      bodyColor: isGolden ? '#fb923c' : '#38bdf8',
-      crestColor: rarityMult > 1 ? '#fde047' : isGolden ? '#34d399' : '#facc15',
-      cardGradient: gradient,
-    };
-    this.ownedPets = [newPet, ...this.ownedPets];
-    this.recomputePetStats();
-    this.spawnParticles(this.runner.petOrb.getWorldPosition(_vec3), egg.shellColor, 22);
+    if (keptPets.length > 0) {
+      this.ownedPets = [...keptPets.reverse(), ...this.ownedPets];
+      this.recomputePetStats();
+    }
+
+    if (this.settings.eggParticles) {
+      this.spawnParticles(this.runner.petOrb.getWorldPosition(_vec3), egg.shellColor, 18 + actualCount * 4);
+    }
     soundEngine.playUpgradeChime();
-    this.showToast(
-      autoEquip
-        ? `Hatched & Equipped ${newPet.name}! Pet Boost: x${this.petBonusMultiplier.toFixed(1)}`
-        : `Hatched ${newPet.name} into Bag! (Slots ${this.petCount}/${this.maxEquippedPets})`
-    );
+
+    if (actualCount === 1) {
+      if (autoDeletedCount > 0) {
+        this.showToast(`Hatched ${lastHatchedName} (Auto-Deleted)`);
+      } else {
+        const hatched = keptPets[0];
+        this.showToast(
+          hatched.equipped
+            ? `Hatched & Equipped ${hatched.name}! Pet Boost: x${this.petBonusMultiplier.toFixed(1)}`
+            : `Hatched ${hatched.name} into Bag! (Slots ${this.petCount}/${this.maxEquippedPets})`
+        );
+      }
+    } else {
+      this.showToast(
+        `Hatched ${actualCount}x ${egg.name}! (${keptPets.length} kept${
+          autoDeletedCount > 0 ? `, ${autoDeletedCount} auto-deleted` : ''
+        })`
+      );
+    }
+
     this.emitHudSnapshot(true);
   }
 
@@ -923,7 +1197,9 @@ export class SpeedArenaEngine {
     } else if (zone.type === 'shoe') {
       this.selectOrBuyShoe(zone.id);
     } else if (zone.type === 'egg') {
-      this.hatchEgg(zone.id);
+      this.hatchEgg(zone.id, 1);
+    } else if (zone.type === 'pet-index') {
+      this.onOpenIndex?.();
     } else if (zone.type === 'partner') {
       this.recruitPartner(zone.id);
     } else if (zone.type === 'race-start') {
@@ -1038,11 +1314,41 @@ export class SpeedArenaEngine {
     this.updateParticles(dt);
 
     this.renderer.render(this.scene, this.camera);
+    this.updateEggOverlayProjection();
     if (this.elapsedSec - this.lastHudSyncAt >= 0.14) {
       this.emitHudSnapshot(false);
     }
 
     this.scheduleNextTick();
+  }
+
+  private updateEggOverlayProjection(): void {
+    if (!this.onEggOverlayPosition) return;
+    if (this.gameState !== 'playing' || !this.nearbyEggId) {
+      this.onEggOverlayPosition(null);
+      return;
+    }
+    const egg = EGG_STATIONS.find((e) => e.id === this.nearbyEggId);
+    if (!egg) {
+      this.onEggOverlayPosition(null);
+      return;
+    }
+
+    _vec3.set(egg.position.x, egg.position.y + 2.75, egg.position.z);
+    _vec3.project(this.camera);
+
+    const visible = _vec3.z >= -1 && _vec3.z <= 1;
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+    const x = ((_vec3.x + 1) * 0.5) * width;
+    const y = ((-_vec3.y + 1) * 0.5) * height;
+
+    this.onEggOverlayPosition({
+      eggId: egg.id,
+      x,
+      y,
+      visible,
+    });
   }
 
   private updateAmbientWorld(dt: number): void {
@@ -1156,7 +1462,7 @@ export class SpeedArenaEngine {
       }
       this.walkDistance += dt * (8 + standingTm.tier * 2.5);
       soundEngine.playFootstep(0.6);
-      if (Math.random() < dt * 8) {
+      if (this.settings.speedTrails && Math.random() < dt * 8) {
         this.spawnParticles(this.playerPos, standingTm.accentColor, 1);
       }
     } else {
@@ -1189,7 +1495,7 @@ export class SpeedArenaEngine {
       this.walkDistance += stepDelta;
       if (this.grounded) {
         soundEngine.playFootstep(Math.min(1, worldSpeed / 40));
-        if (this.mph > 40 && Math.random() < dt * 14) {
+        if (this.settings.speedTrails && this.mph > 40 && Math.random() < dt * 14) {
           this.spawnParticles(this.playerPos, shoe.trailColor, 1);
         }
       }
@@ -1318,6 +1624,35 @@ export class SpeedArenaEngine {
       }
     }
 
+    // Nearby Egg detection & Auto Hatch loop
+    let closestEggId: string | null = null;
+    if (!this.raceActive && !this.activeTreadmillId) {
+      let bestEggDist = ARENA_CONSTANTS.eggUiRadius;
+      for (const egg of EGG_STATIONS) {
+        const d = Math.hypot(this.playerPos.x - egg.position.x, this.playerPos.z - egg.position.z);
+        if (d < bestEggDist) {
+          bestEggDist = d;
+          closestEggId = egg.id;
+        }
+      }
+    }
+    if (closestEggId !== this.nearbyEggId) {
+      this.nearbyEggId = closestEggId;
+      if (!closestEggId) {
+        this.autoHatchEggId = null;
+      }
+      this.emitHudSnapshot(true);
+    }
+
+    if (this.autoHatchEggId && this.autoHatchEggId === this.nearbyEggId) {
+      this.autoHatchCooldown -= dt;
+      if (this.autoHatchCooldown <= 0) {
+        const fast = this.ownedGamepassIds.includes('gp-fast-hatch');
+        this.autoHatchCooldown = fast ? 0.42 : 0.85;
+        this.hatchEgg(this.autoHatchEggId, 1);
+      }
+    }
+
     if (this.toastMessage && this.elapsedSec > this.toastUntil) {
       this.toastMessage = null;
       this.emitHudSnapshot(true);
@@ -1440,6 +1775,10 @@ export class SpeedArenaEngine {
       petCount: this.petCount,
       petBonusMultiplier: this.petBonusMultiplier,
       ownedPets: this.ownedPets,
+      discoveredPetVariants: this.discoveredPetVariants,
+      autoDeletePetIds: this.autoDeletePetIds,
+      nearbyEggId: this.nearbyEggId,
+      autoHatchEggId: this.autoHatchEggId,
       maxEquippedPets: this.maxEquippedPets,
       maxPetStorage: this.maxPetStorage,
       partnerCount: this.partnerCount,
@@ -1462,6 +1801,7 @@ export class SpeedArenaEngine {
       lightingPreset: this.lightingPreset,
       lastFinish: this.lastFinish,
       toastMessage: this.toastMessage,
+      settings: this.settings,
     });
   }
 

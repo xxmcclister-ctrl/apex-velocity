@@ -1,0 +1,112 @@
+import React from 'react';
+
+interface IconProps {
+  className?: string;
+}
+
+export const TreadmillBeltIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <rect x="6" y="24" width="36" height="12" rx="6" fill="#1e293b" stroke="#090e1a" strokeWidth="3" />
+    <path d="M14 30h20" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
+    <path d="M32 24V12l7-2" stroke="#facc15" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M23 9l-5 9h6l-3 7 8-10h-6l3-6z" fill="#fde047" stroke="#090e1a" strokeWidth="2.2" strokeLinejoin="round" />
+  </svg>
+);
+
+export const CompanionPupIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M12 18l-2-9 9 5M36 18l2-9-9 5" fill="#fb923c" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <rect x="10" y="14" width="28" height="24" rx="8" fill="#fdba74" stroke="#090e1a" strokeWidth="3" />
+    <circle cx="19" cy="24" r="3.4" fill="#090e1a" />
+    <circle cx="29" cy="24" r="3.4" fill="#090e1a" />
+    <circle cx="18" cy="23" r="1.1" fill="#ffffff" />
+    <circle cx="28" cy="23" r="1.1" fill="#ffffff" />
+    <ellipse cx="24" cy="29.5" rx="3" ry="2" fill="#090e1a" />
+    <path d="M21 32.5c1.5 1.8 4.5 1.8 6 0" stroke="#090e1a" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);
+
+export const TrackHighwayIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M13 40L19 10h10l6 30H13z" fill="#2563eb" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M24 14v24" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeDasharray="4 4" />
+    <rect x="10" y="7" width="28" height="7" rx="2" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" />
+    <rect x="15" y="7" width="6" height="7" fill="#090e1a" />
+    <rect x="27" y="7" width="6" height="7" fill="#090e1a" />
+  </svg>
+);
+
+export const SpeedSneakerIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M7 29c0-2.5 2-4 5-4l7-9c1.5-2 4-2 5.5 0l3 4c2.5 3 6.5 4.5 11.5 5 2 .2 3 1.5 3 3.5V35H7v-6z"
+      fill="#0ea5e9"
+      stroke="#090e1a"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <path d="M7 33h35v4H7z" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" strokeLinejoin="round" />
+    <path d="M17 24l6 4" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const AllyRunnerIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <circle cx="18" cy="14" r="5" fill="#fde047" stroke="#090e1a" strokeWidth="2.8" />
+    <rect x="12" y="20" width="12" height="14" rx="4" fill="#38bdf8" stroke="#090e1a" strokeWidth="2.8" />
+    <circle cx="31" cy="16" r="4.5" fill="#fed7aa" stroke="#090e1a" strokeWidth="2.8" />
+    <rect x="25" y="22" width="11" height="13" rx="4" fill="#f43f5e" stroke="#090e1a" strokeWidth="2.8" />
+  </svg>
+);
+
+export const StudioCodeCubeIcon: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M24 7l15 8.5v17L24 41 9 32.5v-17L24 7z" fill="#38bdf8" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M19 20l-4 4 4 4M29 20l4 4-4 4M25 18l-2 12" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const GoldTrophyIcon: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M14 11h20v11c0 6-4.5 10-10 10s-10-4-10-10V11z" fill="#fbbf24" stroke="#090e1a" strokeWidth="3" />
+    <path d="M14 14H8c0 5 2 8 6 8M34 14h6c0 5-2 8-6 8" stroke="#090e1a" strokeWidth="3" strokeLinecap="round" />
+    <path d="M24 32v6M17 39h14" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" />
+    <path d="M16 40h16" stroke="#090e1a" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+);
+
+export const BoostBoltIcon: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M27 6L12 26h10l-3 16 17-22H26l1-14z"
+      fill="#38bdf8"
+      stroke="#090e1a"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const CheckeredFlagIcon: React.FC<IconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M11 41V9" stroke="#78350f" strokeWidth="4" strokeLinecap="round" />
+    <path d="M13 10h24l-4 8 4 8H13V10z" fill="#f8fafc" stroke="#090e1a" strokeWidth="2.8" strokeLinejoin="round" />
+    <rect x="15" y="11" width="6" height="6" fill="#090e1a" />
+    <rect x="27" y="11" width="6" height="6" fill="#090e1a" />
+    <rect x="21" y="17" width="6" height="6" fill="#090e1a" />
+  </svg>
+);
+
+export const AutoTrainShoeIcon: React.FC<IconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M7 28c0-2 2-3.5 4.5-3.5l6.5-8c1.3-1.8 3.6-1.8 5 0l2.8 3.5c2 2.4 5.5 3.8 10 4.2 1.8.2 2.7 1.3 2.7 3V33H7v-5z"
+      fill="#0284c7"
+      stroke="#090e1a"
+      strokeWidth="2.8"
+      strokeLinejoin="round"
+    />
+    <circle cx="33" cy="33" r="8" fill="#22c55e" stroke="#090e1a" strokeWidth="2.6" />
+    <path d="M30 33a3 3 0 105-2" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+);

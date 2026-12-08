@@ -624,6 +624,21 @@ export function calculateWorldMoveSpeed(mph: number, isRacing = true): number {
   return Math.min(3400, 65 + Math.pow(safeMph, 0.74) * 5.2);
 }
 
+export function calculateRampedRaceSpeed(
+  mph: number,
+  isRacing: boolean,
+  rampProgress: number
+): number {
+  const normal = ARENA_CONSTANTS.normalWalkSpeed;
+  if (!isRacing) {
+    return normal;
+  }
+  const maxRaceSpeed = calculateWorldMoveSpeed(mph, true);
+  const t = Math.max(0, Math.min(1, Number.isFinite(rampProgress) ? rampProgress : 0));
+  const eased = Math.pow(t, 1.35);
+  return normal + (maxRaceSpeed - normal) * eased;
+}
+
 export function findNearestInteractiveZone(
   x: number,
   z: number,

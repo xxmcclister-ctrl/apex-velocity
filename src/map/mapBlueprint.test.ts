@@ -7,6 +7,7 @@ import {
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
+  calculateRampedRaceSpeed,
   calculateTrainingGain,
   calculateWorldMoveSpeed,
   clampPlayerToPlayableBounds,
@@ -64,6 +65,12 @@ test('training gain and movement speed scale monotonically with tiers', () => {
   assert.ok(calculateWorldMoveSpeed(200, true) > calculateWorldMoveSpeed(12, true));
   assert.equal(calculateWorldMoveSpeed(12, false), ARENA_CONSTANTS.normalWalkSpeed);
   assert.equal(calculateWorldMoveSpeed(5000, false), ARENA_CONSTANTS.normalWalkSpeed);
+  assert.equal(calculateRampedRaceSpeed(5000, false, 1), ARENA_CONSTANTS.normalWalkSpeed);
+  assert.equal(calculateRampedRaceSpeed(500, true, 0), ARENA_CONSTANTS.normalWalkSpeed);
+  const midSpeed = calculateRampedRaceSpeed(500, true, 0.5);
+  const fullSpeed = calculateRampedRaceSpeed(500, true, 1);
+  assert.ok(midSpeed > ARENA_CONSTANTS.normalWalkSpeed && midSpeed < fullSpeed);
+  assert.equal(fullSpeed, calculateWorldMoveSpeed(500, true));
   assert.equal(calculateTrainingGain(10, 1, 1, -1), 0);
 });
 

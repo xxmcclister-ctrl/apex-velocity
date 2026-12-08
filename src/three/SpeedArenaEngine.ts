@@ -13,6 +13,7 @@ import {
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
   WORLD_PORTALS,
+  calculateRampedRaceSpeed,
   calculateTrainingGain,
   calculateWorldMoveSpeed,
   clampPlayerToPlayableBounds,
@@ -218,6 +219,8 @@ export class SpeedArenaEngine {
   private autoRace = false;
   private autoTrain = false;
   private raceElapsed = 0;
+  private raceSpeedRamp = 0;
+  private currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
   private raceRunWins = 0;
   private clearedMilestones = new Set<string>();
   private bestRaceTime: number | null = null;
@@ -683,6 +686,8 @@ export class SpeedArenaEngine {
     this.grounded = true;
     this.raceActive = false;
     this.raceElapsed = 0;
+    this.raceSpeedRamp = 0;
+    this.currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
     this.raceRunWins = 0;
     this.clearedMilestones.clear();
     this.activeTreadmillId = null;
@@ -716,6 +721,8 @@ export class SpeedArenaEngine {
     this.autoRace = false;
     this.autoTrain = false;
     this.raceActive = false;
+    this.raceSpeedRamp = 0;
+    this.currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
     this.playerPos.set(tm.position.x, tm.position.y + tm.size.y, tm.position.z + 0.15);
     this.playerYaw = 0;
     this.activeTreadmillId = tm.id;
@@ -767,6 +774,8 @@ export class SpeedArenaEngine {
       this.activeTreadmillId = null;
       this.raceActive = true;
       this.raceElapsed = 0;
+      this.raceSpeedRamp = 0;
+      this.currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
       this.raceRunWins = 0;
       this.clearedMilestones.clear();
       this.runner.root.position.copy(this.playerPos);
@@ -791,6 +800,8 @@ export class SpeedArenaEngine {
     this.activeTreadmillId = null;
     this.raceActive = true;
     this.raceElapsed = 0;
+    this.raceSpeedRamp = 0;
+    this.currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
     this.raceRunWins = 0;
     this.clearedMilestones.clear();
     this.runner.root.position.copy(this.playerPos);
@@ -1465,7 +1476,18 @@ export class SpeedArenaEngine {
     }
 
     const isRacing = this.raceActive || this.playerPos.z <= ARENA_CONSTANTS.raceStartZ;
-    const worldSpeed = calculateWorldMoveSpeed(this.mph, isRacing);
+    if (isRacing) {
+      if (moving) {
+        this.raceSpeedRamp = Math.min(1, this.raceSpeedRamp + dt / 4.0);
+      } else {
+        this.raceSpeedRamp = Math.max(0, this.raceSpeedRamp - dt * 1.5);
+      }
+    } else {
+      this.raceSpeedRamp = 0;
+    }
+
+    const worldSpeed = calculateRampedRaceSpeed(this.mph, isRacing, this.raceSpeedRamp);
+    this.currentWorldSpeed = worldSpeed;
     if (moving) {
       const len = Math.hypot(moveX, moveZ);
       const nx = moveX / len;
@@ -1491,7 +1513,7 @@ export class SpeedArenaEngine {
       this.walkDistance += stepDelta;
       if (this.grounded) {
         soundEngine.playFootstep(Math.min(1, worldSpeed / 40));
-        if (this.settings.speedTrails && isRacing && this.mph > 40 && Math.random() < dt * 14) {
+        if (this.settings.speedTrails && isRacing && worldSpeed > 40 && Math.random() < dt * 14) {
           this.spawnParticles(this.playerPos, shoe.trailColor, 1);
         }
       }
@@ -1589,6 +1611,8 @@ export class SpeedArenaEngine {
               this.playerPos.set(0, 0.06, ARENA_CONSTANTS.raceStartZ + 2.0);
               this.playerYaw = 0;
               this.raceElapsed = 0;
+              this.raceSpeedRamp = 0;
+              this.currentWorldSpeed = ARENA_CONSTANTS.normalWalkSpeed;
               this.raceRunWins = 0;
               this.clearedMilestones.clear();
               this.raceActive = true;
@@ -1662,7 +1686,20 @@ export class SpeedArenaEngine {
     }
 
     const isRacing = this.raceActive || this.playerPos.z <= ARENA_CONSTANTS.raceStartZ;
-    const targetFov = isRacing ? 60 + Math.min(18, Math.max(0, (this.mph - 15) * 0.08)) : 60;
+    const maxRaceSpeed = calculateWorldMoveSpeed(this.mph, true);
+    const speedFraction =
+      isRacing && maxRaceSpeed > ARENA_CONSTANTS.normalWalkSpeed
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (this.currentWorldSpeed - ARENA_CONSTANTS.normalWalkSpeed) /
+                (maxRaceSpeed - ARENA_CONSTANTS.normalWalkSpeed)
+            )
+          )
+        : 0;
+    const maxFovBoost = Math.min(18, Math.max(0, (this.mph - 15) * 0.08));
+    const targetFov = 60 + maxFovBoost * speedFraction;
     this.camera.fov = THREE.MathUtils.damp(this.camera.fov, targetFov, 7, dt);
     this.camera.updateProjectionMatrix();
 

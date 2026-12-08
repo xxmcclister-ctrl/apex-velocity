@@ -26,7 +26,6 @@ import {
   IndexBookIcon,
   ShopBasketIcon,
   SpeedSneakerIcon,
-  StudioCodeCubeIcon,
   TrackHighwayIcon,
   TreadmillBeltIcon,
 } from './GameHudIcons';
@@ -44,7 +43,6 @@ interface PlayingHudProps {
   onToggleShiftLock: () => void;
   onCycleLighting: () => void;
   onRespawn: () => void;
-  onOpenLuau: () => void;
   onInteract: () => void;
   onTrainTreadmill: (id: string) => void;
   onStartRace: () => void;
@@ -85,7 +83,6 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
   onToggleShiftLock,
   onCycleLighting,
   onRespawn,
-  onOpenLuau,
   onInteract,
   onTrainTreadmill,
   onStartRace,
@@ -334,7 +331,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
           >
             <AllyRunnerIcon className="w-8 h-8 sm:w-10 sm:h-10 -mt-1" />
             <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none -mt-0.5">
-              Allies
+              Partners
             </span>
           </button>
 
@@ -370,24 +367,6 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <span className="font-display font-extrabold text-[11px] sm:text-xs text-white hud-text-stroke-sm leading-none">
               Index
             </span>
-          </button>
-
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              onChangeActivePanel(null);
-              onOpenLuau();
-            }}
-            className="relative w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-xl p-[2.5px] bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 shadow-[0_3px_0_#090e1a] transition-transform active:translate-y-0.5 hover:brightness-105 cursor-pointer"
-          >
-            <div className="w-full h-full rounded-[9px] bg-gradient-to-b from-sky-300 to-blue-500 flex flex-col items-center justify-center">
-              <StudioCodeCubeIcon className="w-7 h-7 sm:w-8 sm:h-8 -mt-0.5" />
-              <span className="font-display font-extrabold text-[11px] sm:text-xs text-amber-200 hud-text-stroke-sm leading-none">
-                Studio
-              </span>
-            </div>
           </button>
         </div>
 

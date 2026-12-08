@@ -165,7 +165,6 @@ export default function App() {
           onToggleShiftLock={() => engineRef.current?.toggleShiftLock()}
           onCycleLighting={handleCycleLighting}
           onRespawn={() => engineRef.current?.respawnAtHub()}
-          onOpenLuau={() => setLuauOpen(true)}
           onInteract={() => engineRef.current?.interactWithNearest()}
           onTrainTreadmill={(id) => engineRef.current?.teleportAndTrain(id)}
           onStartRace={() => engineRef.current?.startSprintRace()}

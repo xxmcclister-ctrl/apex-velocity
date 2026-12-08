@@ -820,7 +820,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
     return (
       <SimulatorModalShell
         open
-        title="Allies"
+        title="Partners"
         titleId="sim-allies-title"
         onClose={() => {
           setSearchQuery('');
@@ -830,7 +830,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
             <AllyRunnerIcon className="w-5 h-5" />
             <span className="font-display font-extrabold text-sm text-rose-400 hud-text-stroke-sm tabular-nums">
-              {hud.partnerCount} Allies · x{hud.partnerBonusMultiplier.toFixed(1)}
+              {hud.partnerCount} Partners · x{hud.partnerBonusMultiplier.toFixed(1)}
             </span>
           </div>
         }

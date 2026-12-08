@@ -18,6 +18,9 @@ const INITIAL_HUD: HudSnapshot = {
   ownedShoeIds: ['shoe-starter'],
   petCount: 0,
   petBonusMultiplier: 1,
+  ownedPets: [],
+  maxEquippedPets: 5,
+  maxPetStorage: 60,
   partnerCount: 0,
   partnerBonusMultiplier: 1,
   activeTreadmillName: null,
@@ -137,6 +140,13 @@ export default function App() {
           onToggleAutoTrain={() => engineRef.current?.toggleAutoTrain()}
           onSelectShoe={(id) => engineRef.current?.selectOrBuyShoe(id)}
           onHatchEgg={(id) => engineRef.current?.hatchEgg(id)}
+          onToggleEquipPet={(petId) => engineRef.current?.toggleEquipPet(petId)}
+          onEquipBestPets={() => engineRef.current?.equipBestPets()}
+          onUnequipAllPets={() => engineRef.current?.unequipAllPets()}
+          onToggleLockPet={(petId) => engineRef.current?.toggleLockPet(petId)}
+          onDeletePet={(petId) => engineRef.current?.deletePet(petId)}
+          onUpgradePetSlots={() => engineRef.current?.upgradePetEquipSlots()}
+          onUpgradePetStorage={() => engineRef.current?.upgradePetStorage()}
           onRecruitPartner={(id) => engineRef.current?.recruitPartner(id)}
         />
       )}

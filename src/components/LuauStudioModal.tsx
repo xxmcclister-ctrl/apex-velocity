@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Check, CheckCircle2, Copy, Download, Layers, ShieldCheck, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Download, Layers, ShieldCheck } from 'lucide-react';
 import { auditLuauBundle, generateRobloxLuauBundle } from '../roblox/luauGenerator';
+import { SimulatorModalShell } from './SimulatorModalShell';
 
 interface LuauStudioModalProps {
   open: boolean;
@@ -12,25 +13,29 @@ const ARCHITECTURE_COMPARISON = [
     zone: 'Green Grass Peninsula & Blue Hub',
     original: 'Flat studded baseplate or autumn-orange floor enclosed near an abrupt skybox rim.',
     upgraded:
-      'Royal-blue grid hub wrapped by a yellow perimeter fence, lush emerald-green grass peninsula, instanced green pines, turquoise ocean shelf, and slate mountain cliffs.',
+      'Royal-blue grid hub wrapped by a yellow perimeter fence, dark-green grass peninsula, instanced pines, turquoise ocean shelf, and slate mountain cliffs.',
+    accent: 'from-cyan-300 to-sky-500',
   },
   {
     zone: 'Dual 6-Treadmill Checker Islands',
     original: 'Per-treadmill cloned Scripts and polling loops that duplicate listeners and cause server lag.',
     upgraded:
-      'Two symmetrical gold-trimmed checker islands housing 12 color-coded treadmills driven by a single CollectionService + Attributes Heartbeat loop.',
+      'Two symmetrical gold-trimmed checker islands housing 12 treadmills (with Starter Emerald Belt at 0 MPH) driven by CollectionService + Attributes.',
+    accent: 'from-emerald-300 to-green-500',
   },
   {
-    zone: 'Blue 4-Lane Highway & Milestone Gates',
-    original: 'Separate flat track segments prone to Z-fighting and unvalidated finish-line triggers.',
+    zone: '5,200-Stud Blue Highway & Gates',
+    original: 'Short flat track segments prone to Z-fighting and unvalidated finish-line triggers.',
     upgraded:
-      'Cobalt-blue 4-lane highway with crisp white borders, checkered start arch, and progressive +2 / +4 / +7 Ocean Finish gates with server cooldown checks.',
+      '5,200-stud cobalt-blue 4-lane highway with white borders, checkered start arch, and 10 progressive Win gates (+1W up to +20W Finish) with server cooldown checks.',
+    accent: 'from-blue-400 to-indigo-600',
   },
   {
     zone: 'Red-Carpet Wings & Security',
     original: 'Legacy wait()/spawn() patterns or client-trusted proximity triggers without rate limits.',
     upgraded:
       '--!strict Luau modules using EL4CTEO/roblox-skills: Shoes, Pet Eggs, Partners, Energy Core surge, typeof + math.isfinite guards, and PlayerRemoving cleanup.',
+    accent: 'from-fuchsia-400 to-purple-600',
   },
 ];
 
@@ -67,7 +72,10 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
 
   const handleDownloadAll = () => {
     const combined = files
-      .map((f) => `-- ============================================================\n-- FILE: ${f.robloxPath} (${f.runContext})\n-- ============================================================\n\n${f.code}`)
+      .map(
+        (f) =>
+          `-- ============================================================\n-- FILE: ${f.robloxPath} (${f.runContext})\n-- ============================================================\n\n${f.code}`
+      )
       .join('\n\n');
     const blob = new Blob([combined], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -79,175 +87,165 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
   };
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-4 md:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="luau-modal-title"
+    <SimulatorModalShell
+      open={open}
+      title="Studio"
+      titleId="luau-modal-title"
+      onClose={onClose}
+      maxWidthClass="max-w-4xl"
+      headerControls={
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('breakdown')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 sm:px-3.5 py-1.5 font-display font-extrabold text-xs sm:text-sm text-white hud-text-stroke-sm cursor-pointer transition-transform active:translate-y-0.5 ${
+              activeTab === 'breakdown'
+                ? 'bg-gradient-to-b from-cyan-300 to-sky-500 ring-2 ring-white'
+                : 'bg-slate-700 hover:bg-slate-600'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Map Upgrades</span>
+            <span className="sm:hidden">Map</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('luau')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 sm:px-3.5 py-1.5 font-display font-extrabold text-xs sm:text-sm text-white hud-text-stroke-sm cursor-pointer transition-transform active:translate-y-0.5 ${
+              activeTab === 'luau'
+                ? 'bg-gradient-to-b from-cyan-300 to-sky-500 ring-2 ring-white'
+                : 'bg-slate-700 hover:bg-slate-600'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>Luau (4)</span>
+          </button>
+        </div>
+      }
+      footer={
+        <>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadAll}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-lime-400 to-green-500 hover:brightness-105 active:translate-y-0.5 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-4 py-1.5 font-display font-extrabold text-xs sm:text-sm text-white hud-text-stroke-sm cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" />
+              Download All (.luau)
+            </button>
+          </div>
+          <div className="hidden sm:block rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs text-slate-800">
+            EL4CTEO/roblox-skills · {auditChecks.filter((c) => c.passed).length}/{auditChecks.length} Passed
+          </div>
+        </>
+      }
     >
-      <div className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl bg-slate-900 border border-white/15 shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-slate-950">
-          <div>
-            <h2 id="luau-modal-title" className="font-display font-bold text-xl text-white">
-              Speed Training (105553804282308) Map Architecture &amp; Luau Bundle
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Built with EL4CTEO/roblox-skills · Zero deprecated APIs · Streaming-safe &amp; Server-authoritative
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Map Architecture modal"
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Mode Tabs */}
-        <div className="flex items-center justify-between gap-4 px-6 py-3 border-b border-white/10 bg-slate-900">
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg">
-            <button
-              type="button"
-              onClick={() => setActiveTab('breakdown')}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'breakdown' ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              Original Map vs. Upgrades
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('luau')}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'luau' ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Roblox Studio Luau Scripts (4)
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDownloadAll}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Download All (.luau)
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {activeTab === 'breakdown' ? (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {ARCHITECTURE_COMPARISON.map((item) => (
-                  <div
-                    key={item.zone}
-                    className="rounded-xl bg-slate-950/80 border border-white/10 p-4 space-y-2.5"
-                  >
-                    <h3 className="font-display font-bold text-base text-sky-400">{item.zone}</h3>
-                    <div className="text-xs text-slate-400 leading-relaxed">
-                      <strong className="text-slate-200">Original Map (105553804282308):</strong> {item.original}
-                    </div>
-                    <div className="text-xs text-slate-200 leading-relaxed">
-                      <strong className="text-emerald-400">Upgraded Arena:</strong> {item.upgraded}
-                    </div>
+      {activeTab === 'breakdown' ? (
+        <div className="space-y-4 pt-1 pb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {ARCHITECTURE_COMPARISON.map((item) => (
+              <div
+                key={item.zone}
+                className="rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] overflow-hidden"
+              >
+                <div className={`bg-gradient-to-r ${item.accent} px-3.5 py-2 border-b-[3px] border-slate-950`}>
+                  <h3 className="font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm">
+                    {item.zone}
+                  </h3>
+                </div>
+                <div className="p-3 space-y-2 text-xs leading-relaxed text-slate-700">
+                  <div>
+                    <strong className="text-slate-950">Original (105553804282308):</strong> {item.original}
                   </div>
-                ))}
-              </div>
-
-              <div className="rounded-xl bg-slate-950/90 border border-white/10 p-4">
-                <h3 className="font-display font-bold text-sm text-white mb-3">
-                  Automated EL4CTEO/roblox-skills Audit Results
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {auditChecks.map((check) => (
-                    <div key={check.id} className="flex items-start gap-2.5 text-xs">
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          check.passed ? 'text-emerald-400' : 'text-rose-400'
-                        }`}
-                      />
-                      <div>
-                        <div className="font-semibold text-slate-100">{check.label}</div>
-                        <div className="text-slate-400 mt-0.5">{check.detail}</div>
-                      </div>
-                    </div>
-                  ))}
+                  <div>
+                    <strong className="text-emerald-700">Upgraded Map:</strong> {item.upgraded}
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {/* File Selector */}
-              <div className="flex flex-wrap items-center gap-2">
-                {files.map((file) => (
-                  <button
-                    key={file.id}
-                    type="button"
-                    onClick={() => setSelectedFileId(file.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono-code border transition-colors cursor-pointer ${
-                      activeFile.id === file.id
-                        ? 'bg-sky-500/20 border-sky-400 text-sky-300'
-                        : 'bg-slate-950 border-white/10 text-slate-300 hover:border-white/25'
+            ))}
+          </div>
+
+          <div className="rounded-xl bg-slate-50 border-[3px] border-slate-950 p-3.5">
+            <h3 className="font-display font-extrabold text-sm text-slate-900 mb-2.5">
+              Automated EL4CTEO/roblox-skills Audit Results
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {auditChecks.map((check) => (
+                <div key={check.id} className="flex items-start gap-2 text-xs">
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      check.passed ? 'text-emerald-600' : 'text-rose-600'
                     }`}
-                  >
-                    {file.title}
-                  </button>
-                ))}
-              </div>
-
-              {/* Active File Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-950 border border-white/10 px-4 py-3">
-                <div>
-                  <div className="text-xs font-mono-code text-sky-400">{activeFile.robloxPath}</div>
-                  <div className="text-xs text-slate-300 mt-0.5">
-                    {activeFile.runContext} · {activeFile.summary}
+                  />
+                  <div>
+                    <div className="font-bold text-slate-900">{check.label}</div>
+                    <div className="text-slate-600 mt-0.5">{check.detail}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 cursor-pointer"
-                  >
-                    {copiedId === activeFile.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        Copy
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadFile}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    Save File
-                  </button>
-                </div>
-              </div>
-
-              {/* Code Viewer */}
-              <pre className="rounded-xl bg-slate-950 border border-white/10 p-4 text-xs font-mono-code text-slate-200 overflow-x-auto max-h-[46vh] leading-relaxed">
-                <code>{activeFile.code}</code>
-              </pre>
+              ))}
             </div>
-          )}
+          </div>
         </div>
-      </div>
-    </div>
+      ) : (
+        <div className="space-y-3 pt-1 pb-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {files.map((file) => (
+              <button
+                key={file.id}
+                type="button"
+                onClick={() => setSelectedFileId(file.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-mono-code font-bold border-[2.5px] border-slate-950 shadow-[0_2px_0_#090e1a] transition-colors cursor-pointer ${
+                  activeFile.id === file.id
+                    ? 'bg-gradient-to-b from-sky-400 to-blue-600 text-white'
+                    : 'bg-white hover:bg-slate-100 text-slate-900'
+                }`}
+              >
+                {file.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100 border-[2.5px] border-slate-950 px-3.5 py-2.5">
+            <div>
+              <div className="text-xs font-mono-code font-bold text-blue-700">{activeFile.robloxPath}</div>
+              <div className="text-xs font-medium text-slate-700 mt-0.5">
+                {activeFile.runContext} · {activeFile.summary}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200 border-2 border-slate-950 text-xs font-bold text-slate-900 cursor-pointer"
+              >
+                {copiedId === activeFile.id ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copy
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadFile}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-slate-950 text-xs font-extrabold text-white hud-text-stroke-sm cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Save File
+              </button>
+            </div>
+          </div>
+
+          <pre className="rounded-xl bg-slate-950 border-[3px] border-slate-950 p-3.5 text-xs font-mono-code text-slate-100 overflow-x-auto max-h-[38vh] leading-relaxed">
+            <code>{activeFile.code}</code>
+          </pre>
+        </div>
+      )}
+    </SimulatorModalShell>
   );
 };

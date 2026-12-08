@@ -31,6 +31,18 @@ export interface RaceFinishSummary {
   peakMph: number;
 }
 
+export interface OwnedPet {
+  id: string;
+  eggId: string;
+  name: string;
+  bonusMph: number;
+  equipped: boolean;
+  locked: boolean;
+  bodyColor: string;
+  crestColor: string;
+  cardGradient: string;
+}
+
 export interface HudSnapshot {
   mph: number;
   wins: number;
@@ -38,6 +50,9 @@ export interface HudSnapshot {
   ownedShoeIds: string[];
   petCount: number;
   petBonusMultiplier: number;
+  ownedPets: OwnedPet[];
+  maxEquippedPets: number;
+  maxPetStorage: number;
   partnerCount: number;
   partnerBonusMultiplier: number;
   activeTreadmillName: string | null;
@@ -124,8 +139,24 @@ export class SpeedArenaEngine {
   private wins = 0;
   private equippedShoeId = 'shoe-starter';
   private ownedShoeIds: string[] = ['shoe-starter'];
-  private petCount = 0;
-  private petBonusMultiplier = 1;
+  private petCount = 1;
+  private petBonusMultiplier = 1.1;
+  private ownedPets: OwnedPet[] = [
+    {
+      id: 'pet-starter',
+      eggId: 'egg-meadow',
+      name: 'Starter Pup',
+      bonusMph: 0.1,
+      equipped: true,
+      locked: false,
+      bodyColor: '#fb923c',
+      crestColor: '#38bdf8',
+      cardGradient: 'from-fuchsia-400 to-purple-500',
+    },
+  ];
+  private maxEquippedPets = 5;
+  private maxPetStorage = 60;
+  private nextPetSeq = 1;
   private partnerCount = 0;
   private partnerBonusMultiplier = 1;
 
@@ -218,6 +249,7 @@ export class SpeedArenaEngine {
     this.arena = buildUpgradedSpeedArena(this.scene, this.textures);
     this.runner = createRunnerRig(this.textures.contactShadow);
     this.runner.root.position.copy(this.playerPos);
+    this.recomputePetStats();
     this.scene.add(this.runner.root);
 
     // Pooled InstancedMesh particle ring buffer
@@ -667,20 +699,139 @@ export class SpeedArenaEngine {
     }
   }
 
+  private recomputePetStats(): void {
+    const equipped = this.ownedPets.filter((p) => p.equipped);
+    this.petCount = equipped.length;
+    this.petBonusMultiplier = Number((1 + equipped.reduce((sum, p) => sum + p.bonusMph, 0)).toFixed(2));
+    this.runner.petOrb.visible = equipped.length > 0;
+  }
+
   public hatchEgg(eggId: string): void {
     const egg = EGG_STATIONS.find((e) => e.id === eggId);
     if (!egg) return;
+    if (this.ownedPets.length >= this.maxPetStorage) {
+      this.showToast(`Pet storage full (${this.maxPetStorage}/${this.maxPetStorage})! Expand storage or clear pets.`);
+      return;
+    }
     if (this.wins < egg.winCost) {
       this.showToast(`Need ${egg.winCost - this.wins} more Wins to hatch ${egg.name}`);
       return;
     }
     this.wins -= egg.winCost;
-    this.petCount += 1;
-    this.petBonusMultiplier = Number((this.petBonusMultiplier + egg.petBonusMph).toFixed(2));
-    this.runner.petOrb.visible = true;
+    const isGolden = egg.id === 'egg-golden';
+    const seq = this.nextPetSeq++;
+    const currentlyEquipped = this.ownedPets.filter((p) => p.equipped).length;
+    const autoEquip = currentlyEquipped < this.maxEquippedPets;
+    const petNames = isGolden
+      ? ['Solar Drake', 'Trophy Fox', 'Apex Dragon']
+      : ['Sprint Pup', 'Turbo Cub', 'Sky Hopper'];
+    const newPet: OwnedPet = {
+      id: `pet-${seq}`,
+      eggId: egg.id,
+      name: petNames[seq % petNames.length],
+      bonusMph: egg.petBonusMph,
+      equipped: autoEquip,
+      locked: false,
+      bodyColor: isGolden ? '#fb923c' : '#38bdf8',
+      crestColor: isGolden ? '#34d399' : '#facc15',
+      cardGradient: isGolden ? 'from-fuchsia-400 to-purple-500' : 'from-cyan-300 to-sky-500',
+    };
+    this.ownedPets = [newPet, ...this.ownedPets];
+    this.recomputePetStats();
     this.spawnParticles(this.runner.petOrb.getWorldPosition(_vec3), egg.shellColor, 22);
     soundEngine.playUpgradeChime();
-    this.showToast(`Hatched Companion! Pet Boost: x${this.petBonusMultiplier.toFixed(1)}`);
+    this.showToast(
+      autoEquip
+        ? `Hatched & Equipped ${newPet.name}! Pet Boost: x${this.petBonusMultiplier.toFixed(1)}`
+        : `Hatched ${newPet.name} into Bag! (Slots ${this.petCount}/${this.maxEquippedPets})`
+    );
+    this.emitHudSnapshot(true);
+  }
+
+  public toggleEquipPet(petId: string): void {
+    const target = this.ownedPets.find((p) => p.id === petId);
+    if (!target) return;
+    if (target.equipped) {
+      this.ownedPets = this.ownedPets.map((p) => (p.id === petId ? { ...p, equipped: false } : p));
+    } else {
+      const equippedCount = this.ownedPets.filter((p) => p.equipped).length;
+      if (equippedCount >= this.maxEquippedPets) {
+        this.showToast(`All ${this.maxEquippedPets} equip slots are full! Unequip one or expand slots.`);
+        return;
+      }
+      this.ownedPets = this.ownedPets.map((p) => (p.id === petId ? { ...p, equipped: true } : p));
+    }
+    this.recomputePetStats();
+    soundEngine.playUpgradeChime();
+    this.emitHudSnapshot(true);
+  }
+
+  public equipBestPets(): void {
+    if (this.ownedPets.length === 0) {
+      this.showToast('Hatch a Pet Egg first to equip companions!');
+      return;
+    }
+    const sorted = [...this.ownedPets].sort((a, b) => b.bonusMph - a.bonusMph);
+    const bestIds = new Set(sorted.slice(0, this.maxEquippedPets).map((p) => p.id));
+    this.ownedPets = this.ownedPets.map((p) => ({ ...p, equipped: bestIds.has(p.id) }));
+    this.recomputePetStats();
+    soundEngine.playUpgradeChime();
+    this.showToast(`Equipped Best Pets (${this.petCount}/${this.maxEquippedPets}) · x${this.petBonusMultiplier.toFixed(1)}`);
+    this.emitHudSnapshot(true);
+  }
+
+  public unequipAllPets(): void {
+    this.ownedPets = this.ownedPets.map((p) => ({ ...p, equipped: false }));
+    this.recomputePetStats();
+    this.showToast('Unequipped all pets');
+    this.emitHudSnapshot(true);
+  }
+
+  public toggleLockPet(petId: string): void {
+    this.ownedPets = this.ownedPets.map((p) => (p.id === petId ? { ...p, locked: !p.locked } : p));
+    this.emitHudSnapshot(true);
+  }
+
+  public deletePet(petId: string): void {
+    const target = this.ownedPets.find((p) => p.id === petId);
+    if (!target) return;
+    if (target.locked) {
+      this.showToast(`${target.name} is locked! Unlock it first before removing.`);
+      return;
+    }
+    this.ownedPets = this.ownedPets.filter((p) => p.id !== petId);
+    this.recomputePetStats();
+    this.showToast(`Removed ${target.name}`);
+    this.emitHudSnapshot(true);
+  }
+
+  public upgradePetEquipSlots(): void {
+    const cost = 5;
+    if (this.maxEquippedPets >= 10) {
+      this.showToast('Max Pet equip capacity reached (10/10)!');
+      return;
+    }
+    if (this.wins < cost) {
+      this.showToast(`Need ${cost - this.wins} more Wins to add +1 Pet Equip Slot`);
+      return;
+    }
+    this.wins -= cost;
+    this.maxEquippedPets += 1;
+    soundEngine.playUpgradeChime();
+    this.showToast(`Pet Equip Capacity upgraded to ${this.maxEquippedPets}!`);
+    this.emitHudSnapshot(true);
+  }
+
+  public upgradePetStorage(): void {
+    const cost = 3;
+    if (this.wins < cost) {
+      this.showToast(`Need ${cost - this.wins} more Wins to add +15 Pet Storage`);
+      return;
+    }
+    this.wins -= cost;
+    this.maxPetStorage += 15;
+    soundEngine.playUpgradeChime();
+    this.showToast(`Pet Storage expanded to ${this.maxPetStorage}!`);
     this.emitHudSnapshot(true);
   }
 
@@ -1219,6 +1370,9 @@ export class SpeedArenaEngine {
       ownedShoeIds: this.ownedShoeIds,
       petCount: this.petCount,
       petBonusMultiplier: this.petBonusMultiplier,
+      ownedPets: this.ownedPets,
+      maxEquippedPets: this.maxEquippedPets,
+      maxPetStorage: this.maxPetStorage,
       partnerCount: this.partnerCount,
       partnerBonusMultiplier: this.partnerBonusMultiplier,
       activeTreadmillName: tmObj ? tmObj.name : null,

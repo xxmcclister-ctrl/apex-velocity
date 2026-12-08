@@ -110,3 +110,90 @@ export const AutoTrainShoeIcon: React.FC<IconProps> = ({ className = 'w-6 h-6' }
     <path d="M30 33a3 3 0 105-2" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 );
+
+export const PadlockIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M15 21v-5a9 9 0 0118 0v5" stroke="#090e1a" strokeWidth="4.5" strokeLinecap="round" />
+    <path d="M15 21v-5a9 9 0 0118 0v5" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" />
+    <rect x="10" y="20" width="28" height="21" rx="5" fill="#f59e0b" stroke="#090e1a" strokeWidth="3.2" />
+    <circle cx="24" cy="29" r="3" fill="#090e1a" />
+    <path d="M24 31v5" stroke="#090e1a" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+);
+
+export const TrashBinIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M18 11l2-4h8l2 4" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <rect x="10" y="11" width="28" height="5" rx="2" fill="#94a3b8" stroke="#090e1a" strokeWidth="3" />
+    <path d="M13 16l2.5 24h17L35 16H13z" fill="#cbd5e1" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M20 22v12M28 22v12" stroke="#475569" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const PawSlotIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <ellipse cx="14" cy="17" rx="3.8" ry="5" fill="#92400e" stroke="#090e1a" strokeWidth="2.5" />
+    <ellipse cx="24" cy="13" rx="3.8" ry="5" fill="#92400e" stroke="#090e1a" strokeWidth="2.5" />
+    <ellipse cx="34" cy="17" rx="3.8" ry="5" fill="#92400e" stroke="#090e1a" strokeWidth="2.5" />
+    <path
+      d="M15 31c0-5.5 4-9.5 9-9.5s9 4 9 9.5c0 4.5-3.5 7-9 7s-9-2.5-9-7z"
+      fill="#b45309"
+      stroke="#090e1a"
+      strokeWidth="2.8"
+    />
+  </svg>
+);
+
+export const BoxStorageIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M24 8l15 7.5v17L24 40 9 32.5v-17L24 8z" fill="#fb923c" stroke="#090e1a" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M9 15.5L24 23l15-7.5M24 23v17" stroke="#090e1a" strokeWidth="2.8" strokeLinejoin="round" />
+    <path d="M16 11.5l15 7.5" stroke="#fde68a" strokeWidth="2.5" strokeLinecap="round" />
+  </svg>
+);
+
+export const EggHatchIcon: React.FC<IconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M24 7c-7.5 0-13 11.5-13 21 0 7.5 5.5 13 13 13s13-5.5 13-13c0-9.5-5.5-21-13-21z"
+      fill="#38bdf8"
+      stroke="#090e1a"
+      strokeWidth="3"
+    />
+    <circle cx="19" cy="21" r="3" fill="#fef08a" stroke="#090e1a" strokeWidth="2" />
+    <circle cx="29" cy="29" r="3.5" fill="#fef08a" stroke="#090e1a" strokeWidth="2" />
+    <circle cx="26" cy="16" r="2" fill="#ffffff" />
+  </svg>
+);
+
+export const SortArrowIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path d="M16 10v28m0 0l-6-6m6 6l6-6" stroke="#ffffff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M32 38V10m0 0l-6 6m6-6l6 6" stroke="#ffffff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const PetCritterSprite: React.FC<{ bodyColor?: string; crestColor?: string; className?: string }> = ({
+  bodyColor = '#fb923c',
+  crestColor = '#38bdf8',
+  className = 'w-12 h-12',
+}) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M24 14c2-5 9-7 13-2 3-2 8 1 6 6"
+      fill={crestColor}
+      stroke="#090e1a"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <ellipse cx="32" cy="36" rx="18" ry="16" fill={bodyColor} stroke="#090e1a" strokeWidth="3.2" />
+    <path d="M17 41c4 5 26 5 30 0" stroke="#fde047" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="25" cy="31" r="5" fill="#ffffff" stroke="#090e1a" strokeWidth="2.4" />
+    <circle cx="40" cy="31" r="5" fill="#ffffff" stroke="#090e1a" strokeWidth="2.4" />
+    <circle cx="26" cy="31.5" r="2.2" fill="#090e1a" />
+    <circle cx="41" cy="31.5" r="2.2" fill="#090e1a" />
+    <path d="M27 40c2.5 2.5 8 2.5 11 0" stroke="#090e1a" strokeWidth="2.8" strokeLinecap="round" />
+    <ellipse cx="14" cy="35" rx="4" ry="7" fill={crestColor} stroke="#090e1a" strokeWidth="2.6" />
+  </svg>
+);
+

@@ -174,10 +174,10 @@ export const FloatingEggHatchOverlay: React.FC<FloatingEggHatchOverlayProps> = (
             {leftPasses.map((pass) => renderFloatingPass(pass, true))}
           </div>
 
-          {/* Square White Diamond-Patterned Egg Preview Box */}
-          <div className="relative w-[228px] sm:w-[264px] rounded-2xl sim-diamond-bg border-[3.5px] border-slate-950 shadow-[0_6px_0_#090e1a] pt-5 pb-2.5 px-2.5">
+          {/* Square Dark Diamond-Patterned Egg Preview Box */}
+          <div className="relative w-[228px] sm:w-[264px] rounded-2xl sim-diamond-bg-dark border-[3.5px] border-slate-950 shadow-[0_6px_0_#090e1a] pt-5 pb-2.5 px-2.5">
             {/* Straddling Top Cost Pill */}
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-slate-100 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-0.5 whitespace-nowrap z-10">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-0.5 whitespace-nowrap z-10">
               <GoldTrophyIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span className="font-display font-extrabold text-sm sm:text-base text-amber-400 hud-text-stroke-sm leading-none tabular-nums">
                 {egg.winCost}
@@ -222,6 +222,7 @@ export const FloatingEggHatchOverlay: React.FC<FloatingEggHatchOverlayProps> = (
 
                     <div className={isAutoDelete ? 'opacity-45 grayscale-[35%]' : ''}>
                       <PetCritterSprite
+                        rarity={entry.rarity}
                         bodyColor={entry.bodyColor}
                         crestColor={entry.crestColor}
                         speciesIndex={entry.speciesIndex}

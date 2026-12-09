@@ -9,6 +9,7 @@ import {
   InteractiveZone,
   PARTNER_STATIONS,
   PET_CATALOG,
+  PetRarity,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
@@ -20,7 +21,14 @@ import {
   findNearestInteractiveZone,
   getGroundHeightAt,
 } from '../map/mapBlueprint';
-import { AnimatedArenaHandles, RunnerRig, buildUpgradedSpeedArena, createRunnerRig } from './ArenaBuilder';
+import {
+  AnimatedArenaHandles,
+  CustomPetRig,
+  RunnerRig,
+  buildUpgradedSpeedArena,
+  createCustomPetMesh,
+  createRunnerRig,
+} from './ArenaBuilder';
 import { createProceduralTextures } from './proceduralTextures';
 
 export type GameModeState = 'title' | 'playing' | 'paused' | 'gameover';
@@ -41,6 +49,7 @@ export interface OwnedPet {
   catalogId: string;
   eggId: string;
   name: string;
+  rarity: PetRarity;
   speciesIndex: number;
   variant: PetVariant;
   bonusMph: number;
@@ -123,6 +132,13 @@ interface ParticleSlot {
   color: THREE.Color;
 }
 
+interface PetFollowerSlot {
+  petId: string;
+  rig: CustomPetRig;
+  pos: THREE.Vector3;
+  yaw: number;
+}
+
 const _vec3 = new THREE.Vector3();
 const _camGoal = new THREE.Vector3();
 const _lookGoal = new THREE.Vector3();
@@ -145,6 +161,8 @@ export class SpeedArenaEngine {
   private particleMesh: THREE.InstancedMesh;
   private particles: ParticleSlot[] = [];
   private particleCursor = 0;
+  private petFollowers: PetFollowerSlot[] = [];
+  private petFollowerKey = '__uninitialized__';
 
   private frameId = 0;
   private disposed = false;
@@ -188,6 +206,7 @@ export class SpeedArenaEngine {
       catalogId: 'cat-pup',
       eggId: 'egg-meadow',
       name: 'Starter Pup',
+      rarity: 'Common',
       speciesIndex: 0,
       variant: 'normal',
       bonusMph: 0.1,
@@ -560,8 +579,8 @@ export class SpeedArenaEngine {
   private applySettingsEffects(): void {
     soundEngine.setMusicVolume(this.settings.musicVolume / 100);
     soundEngine.setSfxVolume(this.settings.sfxVolume / 100);
-    const equipped = this.ownedPets.some((p) => p.equipped);
-    this.runner.petOrb.visible = equipped && this.settings.showYourPets;
+    this.runner.petOrb.visible = false;
+    this.syncPetFollowers();
     this.runner.partnerClone.visible = Boolean(this.equippedPartnerId) && this.settings.showOtherPets;
   }
 
@@ -693,6 +712,7 @@ export class SpeedArenaEngine {
     this.activeTreadmillId = null;
     this.runner.root.position.copy(this.playerPos);
     this.runner.root.rotation.y = this.playerYaw;
+    this.snapPetFollowers();
     if (this.gameState === 'playing') {
       this.snapChaseCamera();
       this.renderer.render(this.scene, this.camera);
@@ -727,6 +747,7 @@ export class SpeedArenaEngine {
     this.playerYaw = 0;
     this.activeTreadmillId = tm.id;
     this.runner.root.position.copy(this.playerPos);
+    this.snapPetFollowers();
     this.snapChaseCamera();
     this.showToast(`Training on ${tm.name} (+${tm.mphPerSecond} base MPH/s)`);
     this.emitHudSnapshot(true);
@@ -747,6 +768,7 @@ export class SpeedArenaEngine {
       this.activeTreadmillId = bestTm.id;
       this.runner.root.position.copy(this.playerPos);
       this.runner.root.rotation.y = this.playerYaw;
+      this.snapPetFollowers();
       if (!this.shiftLock) {
         this.snapChaseCamera();
       }
@@ -780,6 +802,7 @@ export class SpeedArenaEngine {
       this.clearedMilestones.clear();
       this.runner.root.position.copy(this.playerPos);
       this.runner.root.rotation.y = this.playerYaw;
+      this.snapPetFollowers();
       if (!this.shiftLock) {
         this.snapChaseCamera();
       }
@@ -805,6 +828,7 @@ export class SpeedArenaEngine {
     this.raceRunWins = 0;
     this.clearedMilestones.clear();
     this.runner.root.position.copy(this.playerPos);
+    this.snapPetFollowers();
     this.snapChaseCamera();
     soundEngine.playUpgradeChime();
     this.showToast('26,000-Stud Sprint Started! Hold W or click Auto Race!');
@@ -840,7 +864,177 @@ export class SpeedArenaEngine {
     const equipped = this.ownedPets.filter((p) => p.equipped);
     this.petCount = equipped.length;
     this.petBonusMultiplier = Number((1 + equipped.reduce((sum, p) => sum + p.bonusMph, 0)).toFixed(2));
-    this.runner.petOrb.visible = equipped.length > 0 && this.settings.showYourPets;
+    this.runner.petOrb.visible = false;
+    this.syncPetFollowers();
+  }
+
+  private disposePetFollowers(): void {
+    for (const slot of this.petFollowers) {
+      this.scene.remove(slot.rig.root);
+      slot.rig.root.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose();
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material.dispose();
+          }
+        }
+      });
+    }
+    this.petFollowers = [];
+  }
+
+  private computePetTargetPos(index: number, count: number, out: THREE.Vector3): THREE.Vector3 {
+    let localX = 0;
+    let localBack = 2.1;
+    if (count === 1) {
+      localX = 1.45;
+      localBack = 1.9;
+    } else if (count === 2) {
+      localX = index === 0 ? -1.45 : 1.45;
+      localBack = 2.0;
+    } else {
+      const row = Math.floor(index / 3);
+      const rowStart = row * 3;
+      const itemsInRow = Math.min(3, count - rowStart);
+      const col = index - rowStart;
+      localX = (col - (itemsInRow - 1) / 2) * 1.75;
+      localBack = 2.15 + row * 1.65;
+    }
+
+    const rightX = Math.cos(this.playerYaw);
+    const rightZ = -Math.sin(this.playerYaw);
+    const backX = Math.sin(this.playerYaw);
+    const backZ = Math.cos(this.playerYaw);
+
+    const tx = this.playerPos.x + rightX * localX + backX * localBack;
+    const tz = this.playerPos.z + rightZ * localX + backZ * localBack;
+    const groundY = getGroundHeightAt(tx, tz);
+    const ty = this.activeTreadmillId ? Math.max(groundY, this.playerPos.y - 0.15) : groundY;
+    return out.set(tx, ty, tz);
+  }
+
+  private syncPetFollowers(): void {
+    const equipped = this.settings.showYourPets ? this.ownedPets.filter((p) => p.equipped) : [];
+    const nextKey = equipped.map((p) => `${p.id}:${p.variant}`).join('|');
+    if (nextKey === this.petFollowerKey) return;
+    this.petFollowerKey = nextKey;
+
+    const prevPositions = new Map<string, { pos: THREE.Vector3; yaw: number }>();
+    for (const slot of this.petFollowers) {
+      prevPositions.set(slot.petId, { pos: slot.pos.clone(), yaw: slot.yaw });
+    }
+
+    this.disposePetFollowers();
+
+    for (let i = 0; i < equipped.length; i++) {
+      const pet = equipped[i];
+      const rarity =
+        pet.rarity ?? PET_CATALOG.find((c) => c.id === pet.catalogId)?.rarity ?? 'Common';
+      const rig = createCustomPetMesh(
+        {
+          rarity,
+          bodyColor: pet.bodyColor,
+          crestColor: pet.crestColor,
+          variant: pet.variant,
+        },
+        this.textures.contactShadow
+      );
+
+      const prev = prevPositions.get(pet.id);
+      const pos = prev
+        ? prev.pos
+        : this.computePetTargetPos(i, equipped.length, new THREE.Vector3());
+      const yaw = prev ? prev.yaw : this.playerYaw;
+
+      rig.root.position.copy(pos);
+      rig.root.rotation.y = yaw;
+      this.scene.add(rig.root);
+
+      this.petFollowers.push({
+        petId: pet.id,
+        rig,
+        pos,
+        yaw,
+      });
+    }
+  }
+
+  private snapPetFollowers(): void {
+    const count = this.petFollowers.length;
+    for (let i = 0; i < count; i++) {
+      const slot = this.petFollowers[i];
+      this.computePetTargetPos(i, count, slot.pos);
+      slot.yaw = this.playerYaw;
+      slot.rig.root.position.copy(slot.pos);
+      slot.rig.root.rotation.y = slot.yaw;
+    }
+  }
+
+  private updatePetFollowers(dt: number): void {
+    const count = this.petFollowers.length;
+    if (count === 0) return;
+
+    const chaseAlpha = 1 - Math.exp(-10.5 * dt);
+    const turnAlpha = 1 - Math.exp(-12 * dt);
+
+    for (let i = 0; i < count; i++) {
+      const slot = this.petFollowers[i];
+      const target = this.computePetTargetPos(i, count, _vec3);
+      const dx = target.x - slot.pos.x;
+      const dz = target.z - slot.pos.z;
+      const horizDist = Math.hypot(dx, dz);
+
+      if (horizDist > 28) {
+        slot.pos.copy(target);
+        slot.yaw = this.playerYaw;
+      } else {
+        slot.pos.x = THREE.MathUtils.lerp(slot.pos.x, target.x, chaseAlpha);
+        slot.pos.z = THREE.MathUtils.lerp(slot.pos.z, target.z, chaseAlpha);
+        slot.pos.y = THREE.MathUtils.damp(slot.pos.y, target.y, 12, dt);
+
+        const desiredYaw = horizDist > 0.35 ? Math.atan2(-dx, -dz) : this.playerYaw;
+        let diff = desiredYaw - slot.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        slot.yaw += diff * turnAlpha;
+      }
+
+      slot.rig.root.position.copy(slot.pos);
+      slot.rig.root.rotation.y = slot.yaw;
+
+      const phase = this.elapsedSec * 4.2 + i * 1.35;
+      slot.rig.visualRoot.position.y = 0.85 + Math.sin(phase) * 0.14;
+      slot.rig.visualRoot.rotation.x = -Math.min(0.24, horizDist * 0.055);
+
+      if (slot.rig.leftWing && slot.rig.rightWing) {
+        const flap = Math.sin(this.elapsedSec * 9.5 + i * 1.1) * 0.46;
+        slot.rig.leftWing.rotation.z = flap;
+        slot.rig.rightWing.rotation.z = -flap;
+      }
+      if (slot.rig.haloRing) {
+        slot.rig.haloRing.rotation.z += dt * 1.8;
+        slot.rig.haloRing.rotation.y += dt * 1.1;
+      }
+      if (slot.rig.floatingCrown) {
+        slot.rig.floatingCrown.position.y = 0.66 + Math.sin(this.elapsedSec * 3.5 + i) * 0.07;
+        slot.rig.floatingCrown.rotation.y += dt * 1.4;
+      }
+      if (slot.rig.orbitalRing) {
+        slot.rig.orbitalRing.rotation.y += dt * 2.2;
+      }
+      if (slot.rig.tail) {
+        slot.rig.tail.rotation.y = Math.sin(this.elapsedSec * 8.5 + i) * 0.45;
+      }
+      if (slot.rig.rainbowMaterials.length > 0) {
+        const hue = (this.elapsedSec * 0.35 + i * 0.16) % 1;
+        for (const mat of slot.rig.rainbowMaterials) {
+          mat.color.setHSL(hue, 0.88, 0.58);
+          mat.emissive.setHSL((hue + 0.15) % 1, 0.85, 0.45);
+        }
+      }
+    }
   }
 
   public setUiCallbacks(callbacks: {
@@ -882,6 +1076,7 @@ export class SpeedArenaEngine {
   private rollPetFromEgg(eggId: string): {
     catalogId: string;
     name: string;
+    rarity: PetRarity;
     speciesIndex: number;
     bodyColor: string;
     crestColor: string;
@@ -955,6 +1150,7 @@ export class SpeedArenaEngine {
     return {
       catalogId: chosen.entry.id,
       name: `${variantPrefix}${chosen.entry.name}`,
+      rarity: chosen.entry.rarity,
       speciesIndex: chosen.entry.speciesIndex,
       bodyColor: chosen.entry.bodyColor,
       crestColor: chosen.entry.crestColor,
@@ -1020,6 +1216,7 @@ export class SpeedArenaEngine {
         catalogId: rolled.catalogId,
         eggId: egg.id,
         name: rolled.name,
+        rarity: rolled.rarity,
         speciesIndex: rolled.speciesIndex,
         variant: rolled.variant,
         bonusMph: rolled.bonusMph,
@@ -1037,7 +1234,8 @@ export class SpeedArenaEngine {
     }
 
     if (this.settings.eggParticles) {
-      this.spawnParticles(this.runner.petOrb.getWorldPosition(_vec3), egg.shellColor, 18 + actualCount * 4);
+      const burstOrigin = this.petFollowers[0]?.pos ?? this.playerPos;
+      this.spawnParticles(burstOrigin, egg.shellColor, 18 + actualCount * 4);
     }
     soundEngine.playUpgradeChime();
 
@@ -1312,8 +1510,10 @@ export class SpeedArenaEngine {
 
     if (this.gameState === 'title') {
       this.updateTitleFlyover(dt);
+      this.updatePetFollowers(dt);
     } else if (this.gameState === 'playing') {
       this.updateSimulation(dt);
+      this.updatePetFollowers(dt);
       this.updatePlayCamera(dt);
     }
 
@@ -1387,10 +1587,6 @@ export class SpeedArenaEngine {
     for (let i = 0; i < this.arena.clouds.length; i++) {
       const c = this.arena.clouds[i];
       c.position.x += Math.sin(this.elapsedSec * 0.18 + i) * dt * 0.35;
-    }
-    if (this.runner.petOrb.visible) {
-      this.runner.petOrb.position.y = 2.3 + Math.sin(this.elapsedSec * 3.8) * 0.2;
-      this.runner.petOrb.rotation.y += dt * 1.6;
     }
   }
 
@@ -1618,6 +1814,7 @@ export class SpeedArenaEngine {
               this.raceActive = true;
               this.runner.root.position.copy(this.playerPos);
               this.runner.root.rotation.y = this.playerYaw;
+              this.snapPetFollowers();
               if (!this.shiftLock) {
                 this.snapChaseCamera();
               }
@@ -1857,6 +2054,7 @@ export class SpeedArenaEngine {
     } catch {
       // Ignore
     }
+    this.disposePetFollowers();
     this.orbitControls.dispose();
     this.textures.dispose();
     this.renderer.dispose();

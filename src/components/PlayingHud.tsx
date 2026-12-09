@@ -355,7 +355,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         {/* RIGHT SIDE: Speed & Wins Trackers + Multiplier + Auto Race & Auto Train */}
         <div className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2" data-testid="right-tracker-stack">
           {/* Speed (MPH) Tracker Pill */}
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-white border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-slate-900/95 border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
             <button
               type="button"
               tabIndex={-1}
@@ -371,17 +371,17 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
             <div className="flex items-baseline gap-0.5 sm:gap-1 min-w-0">
               <span
                 data-testid="hud-mph"
-                className="font-display font-extrabold text-sm sm:text-xl text-sky-500 hud-text-stroke-sm tabular-nums truncate"
+                className="font-display font-extrabold text-sm sm:text-xl text-sky-400 hud-text-stroke-sm tabular-nums truncate"
               >
                 {hud.mph.toLocaleString()}
               </span>
-              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-900">MPH</span>
+              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-200">MPH</span>
             </div>
             <SpeedSneakerIcon className="w-5 h-5 sm:w-8 sm:h-8 shrink-0" />
           </div>
 
           {/* Wins Tracker Pill */}
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-white border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-slate-900/95 border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
             <button
               type="button"
               tabIndex={-1}
@@ -401,13 +401,13 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               >
                 {hud.wins.toLocaleString()}
               </span>
-              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-900">Wins</span>
+              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-200">Wins</span>
             </div>
             <GoldTrophyIcon className="w-5 h-5 sm:w-7 sm:h-7 shrink-0" />
           </div>
 
           {/* Combined Boost Pill */}
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-white border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 w-[138px] sm:w-[214px] rounded-xl bg-slate-900/95 border-[2.5px] border-slate-950 px-1.5 py-1 shadow-[0_3px_0_#090e1a]">
             <button
               type="button"
               tabIndex={-1}
@@ -421,10 +421,10 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[3]" />
             </button>
             <div className="flex items-baseline gap-0.5 sm:gap-1 min-w-0">
-              <span className="font-display font-extrabold text-xs sm:text-lg text-emerald-500 hud-text-stroke-sm tabular-nums">
+              <span className="font-display font-extrabold text-xs sm:text-lg text-emerald-400 hud-text-stroke-sm tabular-nums">
                 x{totalMultiplier}
               </span>
-              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-900">Boost</span>
+              <span className="font-display font-bold text-[9px] sm:text-xs text-slate-200">Boost</span>
             </div>
             <BoostBoltIcon className="w-5 h-5 sm:w-7 sm:h-7 shrink-0" />
           </div>
@@ -493,7 +493,6 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
         onToggleAutoRace={onToggleAutoRace}
         onToggleAutoTrain={onToggleAutoTrain}
         onSelectShoe={onSelectShoe}
-        onHatchEgg={(id) => onHatchEgg(id, 1)}
         onToggleEquipPet={onToggleEquipPet}
         onEquipBestPets={onEquipBestPets}
         onUnequipAllPets={onUnequipAllPets}
@@ -530,7 +529,7 @@ export const PlayingHud: React.FC<PlayingHudProps> = ({
       {/* Bottom Center: Toast, Contextual E Interaction Prompt & Segmented Track Progress Bar */}
       <div className="flex flex-col items-center gap-2">
         {hud.toastMessage && (
-          <div className="rounded-xl bg-white border-[2.5px] border-slate-950 px-4 py-1.5 text-xs font-display font-extrabold text-slate-900 shadow-[0_3px_0_#090e1a]">
+          <div className="rounded-xl bg-slate-900/95 border-[2.5px] border-slate-950 px-4 py-1.5 text-xs font-display font-extrabold text-slate-100 shadow-[0_3px_0_#090e1a]">
             {hud.toastMessage}
           </div>
         )}

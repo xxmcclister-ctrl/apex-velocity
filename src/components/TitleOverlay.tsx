@@ -9,7 +9,7 @@ interface TitleOverlayProps {
 export const TitleOverlay: React.FC<TitleOverlayProps> = ({ onStart, onOpenLuau }) => {
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-end p-4 md:p-6">
-      <div className="pointer-events-auto self-center flex flex-wrap items-center justify-center gap-2.5 rounded-2xl bg-white border-[3px] border-slate-950 px-3.5 py-2 shadow-[0_5px_0_#090e1a]">
+      <div className="pointer-events-auto self-center flex flex-wrap items-center justify-center gap-2.5 rounded-2xl bg-slate-900/95 border-[3px] border-slate-950 px-3.5 py-2 shadow-[0_5px_0_#090e1a]">
         <button
           type="button"
           data-start="true"
@@ -29,7 +29,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({ onStart, onOpenLuau 
           Map &amp; Luau
         </button>
 
-        <span className="hidden sm:inline text-xs font-bold text-slate-800 tracking-wide pl-1">
+        <span className="hidden sm:inline text-xs font-bold text-slate-200 tracking-wide pl-1">
           WASD Move · Shift Lock · Space Jump · E Interact · V Orbit Cam
         </span>
       </div>

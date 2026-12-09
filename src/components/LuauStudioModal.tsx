@@ -134,7 +134,7 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
               Download All (.luau)
             </button>
           </div>
-          <div className="hidden sm:block rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs text-slate-800">
+          <div className="hidden sm:block rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs text-slate-200">
             EL4CTEO/roblox-skills · {auditChecks.filter((c) => c.passed).length}/{auditChecks.length} Passed
           </div>
         </>
@@ -146,27 +146,27 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
             {ARCHITECTURE_COMPARISON.map((item) => (
               <div
                 key={item.zone}
-                className="rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] overflow-hidden"
+                className="rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] overflow-hidden"
               >
                 <div className={`bg-gradient-to-r ${item.accent} px-3.5 py-2 border-b-[3px] border-slate-950`}>
                   <h3 className="font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm">
                     {item.zone}
                   </h3>
                 </div>
-                <div className="p-3 space-y-2 text-xs leading-relaxed text-slate-700">
+                <div className="p-3 space-y-2 text-xs leading-relaxed text-slate-300">
                   <div>
-                    <strong className="text-slate-950">Original (105553804282308):</strong> {item.original}
+                    <strong className="text-white">Original (105553804282308):</strong> {item.original}
                   </div>
                   <div>
-                    <strong className="text-emerald-700">Upgraded Map:</strong> {item.upgraded}
+                    <strong className="text-emerald-400">Upgraded Map:</strong> {item.upgraded}
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl bg-slate-50 border-[3px] border-slate-950 p-3.5">
-            <h3 className="font-display font-extrabold text-sm text-slate-900 mb-2.5">
+          <div className="rounded-xl bg-slate-900 border-[3px] border-slate-950 p-3.5">
+            <h3 className="font-display font-extrabold text-sm text-white mb-2.5">
               Automated EL4CTEO/roblox-skills Audit Results
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -174,12 +174,12 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
                 <div key={check.id} className="flex items-start gap-2 text-xs">
                   <CheckCircle2
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      check.passed ? 'text-emerald-600' : 'text-rose-600'
+                      check.passed ? 'text-emerald-400' : 'text-rose-400'
                     }`}
                   />
                   <div>
-                    <div className="font-bold text-slate-900">{check.label}</div>
-                    <div className="text-slate-600 mt-0.5">{check.detail}</div>
+                    <div className="font-bold text-slate-100">{check.label}</div>
+                    <div className="text-slate-300 mt-0.5">{check.detail}</div>
                   </div>
                 </div>
               ))}
@@ -197,7 +197,7 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
                 className={`px-3 py-1.5 rounded-xl text-xs font-mono-code font-bold border-[2.5px] border-slate-950 shadow-[0_2px_0_#090e1a] transition-colors cursor-pointer ${
                   activeFile.id === file.id
                     ? 'bg-gradient-to-b from-sky-400 to-blue-600 text-white'
-                    : 'bg-white hover:bg-slate-100 text-slate-900'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-100'
                 }`}
               >
                 {file.title}
@@ -205,10 +205,10 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100 border-[2.5px] border-slate-950 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 border-[2.5px] border-slate-950 px-3.5 py-2.5">
             <div>
-              <div className="text-xs font-mono-code font-bold text-blue-700">{activeFile.robloxPath}</div>
-              <div className="text-xs font-medium text-slate-700 mt-0.5">
+              <div className="text-xs font-mono-code font-bold text-sky-400">{activeFile.robloxPath}</div>
+              <div className="text-xs font-medium text-slate-300 mt-0.5">
                 {activeFile.runContext} · {activeFile.summary}
               </div>
             </div>
@@ -216,11 +216,11 @@ export const LuauStudioModal: React.FC<LuauStudioModalProps> = ({ open, onClose 
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200 border-2 border-slate-950 text-xs font-bold text-slate-900 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-950 text-xs font-bold text-slate-100 cursor-pointer"
               >
                 {copiedId === activeFile.id ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
                     Copied
                   </>
                 ) : (

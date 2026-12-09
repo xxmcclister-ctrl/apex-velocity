@@ -3,6 +3,7 @@ import {
   ARENA_CONSTANTS,
   EGG_STATIONS,
   PARTNER_STATIONS,
+  PetRarity,
   SHOE_UPGRADES,
   TRACK_MILESTONES,
   TREADMILL_STATIONS,
@@ -22,6 +23,25 @@ export interface RunnerRig {
   petOrb: THREE.Group;
   partnerClone: THREE.Group;
   contactShadow: THREE.Mesh;
+}
+
+export interface PetVisualSpec {
+  rarity: PetRarity;
+  bodyColor: string;
+  crestColor: string;
+  variant: 'normal' | 'golden' | 'rainbow';
+}
+
+export interface CustomPetRig {
+  root: THREE.Group;
+  visualRoot: THREE.Group;
+  leftWing?: THREE.Group;
+  rightWing?: THREE.Group;
+  haloRing?: THREE.Mesh;
+  floatingCrown?: THREE.Group;
+  orbitalRing?: THREE.Group;
+  tail?: THREE.Group;
+  rainbowMaterials: THREE.MeshStandardMaterial[];
 }
 
 export interface AnimatedArenaHandles {
@@ -112,6 +132,392 @@ function createMiniAvatar(shirtHex: string, visorHex: string): THREE.Group {
 
   g.add(torso, head, visor, legL, legR, armL, armR);
   return g;
+}
+
+function addCartoonEyes(
+  parent: THREE.Group,
+  frontZ: number,
+  eyeY: number,
+  spreadX: number,
+  glowHex?: string
+): void {
+  const scleraMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.2 });
+  const pupilMat = glowHex
+    ? new THREE.MeshStandardMaterial({
+        color: glowHex,
+        emissive: glowHex,
+        emissiveIntensity: 1.15,
+        roughness: 0.15,
+      })
+    : new THREE.MeshStandardMaterial({ color: '#090e1a', roughness: 0.2 });
+  const shineMat = new THREE.MeshStandardMaterial({
+    color: '#ffffff',
+    emissive: '#ffffff',
+    emissiveIntensity: 0.5,
+  });
+
+  for (const side of [-1, 1]) {
+    const sclera = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.19, 0.05), scleraMat);
+    sclera.position.set(side * spreadX, eyeY, frontZ);
+    const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.06), pupilMat);
+    pupil.position.set(side * spreadX * 0.96, eyeY - 0.01, frontZ - 0.012);
+    const shine = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.065), shineMat);
+    shine.position.set(side * spreadX - 0.025, eyeY + 0.035, frontZ - 0.015);
+    parent.add(sclera, pupil, shine);
+  }
+}
+
+export function createCustomPetMesh(
+  spec: PetVisualSpec,
+  contactShadowTex?: THREE.CanvasTexture
+): CustomPetRig {
+  const root = new THREE.Group();
+  const visualRoot = new THREE.Group();
+  visualRoot.position.y = 0.85;
+  root.add(visualRoot);
+
+  if (contactShadowTex) {
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 18),
+      new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+      })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.025;
+    root.add(shadow);
+  }
+
+  const isGolden = spec.variant === 'golden';
+  const isRainbow = spec.variant === 'rainbow';
+  const rainbowMaterials: THREE.MeshStandardMaterial[] = [];
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: isGolden ? '#fbbf24' : spec.bodyColor,
+    emissive: isGolden ? '#b45309' : isRainbow ? '#ec4899' : '#000000',
+    emissiveIntensity: isGolden ? 0.25 : isRainbow ? 0.35 : 0,
+    roughness: isGolden || isRainbow ? 0.18 : 0.36,
+    metalness: isGolden || isRainbow ? 0.78 : 0.14,
+  });
+
+  const crestMat = new THREE.MeshStandardMaterial({
+    color: isGolden ? '#fef08a' : spec.crestColor,
+    emissive: isGolden ? '#f59e0b' : spec.crestColor,
+    emissiveIntensity: spec.rarity === 'Common' ? 0.18 : 0.55,
+    roughness: 0.22,
+    metalness: isGolden || isRainbow ? 0.72 : 0.32,
+  });
+
+  if (isRainbow) {
+    rainbowMaterials.push(bodyMat, crestMat);
+  }
+
+  const muzzleMat = new THREE.MeshStandardMaterial({
+    color: isGolden ? '#fef3c7' : '#f8fafc',
+    roughness: 0.5,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4 });
+
+  const rig: CustomPetRig = {
+    root,
+    visualRoot,
+    rainbowMaterials,
+  };
+
+  if (spec.rarity === 'Common') {
+    // 1. COMMON: Loyal Cub / Critter Pup with perky ears, snout, and wagging tail
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.78), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.18), muzzleMat);
+    snout.position.set(0, -0.1, -0.42);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.08), darkMat);
+    nose.position.set(0, -0.04, -0.5);
+    visualRoot.add(snout, nose);
+    addCartoonEyes(visualRoot, -0.395, 0.08, 0.18);
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.16), bodyMat);
+      ear.position.set(side * 0.26, 0.46, -0.05);
+      ear.rotation.z = side * -0.18;
+      ear.castShadow = true;
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.04), crestMat);
+      inner.position.set(side * 0.26, 0.45, -0.12);
+      inner.rotation.z = side * -0.18;
+      visualRoot.add(ear, inner);
+    }
+
+    const tail = new THREE.Group();
+    tail.position.set(0, -0.06, 0.4);
+    const tailTip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.34), crestMat);
+    tailTip.position.set(0, 0.08, 0.14);
+    tailTip.rotation.x = 0.55;
+    tail.add(tailTip);
+    visualRoot.add(tail);
+    rig.tail = tail;
+  } else if (spec.rarity === 'Rare') {
+    // 2. RARE: Woodland Stag / Spirit with branched antlers & glowing chest crest
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.86), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const chestGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), crestMat);
+    chestGem.position.set(0, -0.12, -0.45);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.16), muzzleMat);
+    snout.position.set(0, -0.08, -0.46);
+    visualRoot.add(chestGem, snout);
+    addCartoonEyes(visualRoot, -0.435, 0.1, 0.18, spec.crestColor);
+
+    for (const side of [-1, 1]) {
+      // Pointed side ears
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.12), bodyMat);
+      ear.position.set(side * 0.42, 0.24, -0.04);
+      ear.rotation.z = side * 0.35;
+      visualRoot.add(ear);
+
+      // Branched antlers
+      const mainStem = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 0.08), crestMat);
+      mainStem.position.set(side * 0.24, 0.56, -0.02);
+      mainStem.rotation.z = side * -0.32;
+      const fork = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.07), crestMat);
+      fork.position.set(side * 0.36, 0.68, -0.02);
+      fork.rotation.z = side * 0.38;
+      const tine = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.06), crestMat);
+      tine.position.set(side * 0.18, 0.72, -0.08);
+      tine.rotation.x = -0.35;
+      visualRoot.add(mainStem, fork, tine);
+    }
+
+    const tail = new THREE.Group();
+    tail.position.set(0, 0.04, 0.44);
+    const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.18), muzzleMat);
+    tail.add(tuft);
+    visualRoot.add(tail);
+    rig.tail = tail;
+  } else if (spec.rarity === 'Epic') {
+    // 3. EPIC: Nocturnal Skywing / Bat with articulated flapping wings & tall ears
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.68, 0.78), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.1, 0.08), crestMat);
+    visor.position.set(0, 0.22, -0.39);
+    visualRoot.add(visor);
+    addCartoonEyes(visualRoot, -0.395, 0.06, 0.19, spec.crestColor);
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 4), crestMat);
+      ear.position.set(side * 0.24, 0.5, -0.08);
+      ear.rotation.z = side * -0.2;
+      ear.rotation.y = Math.PI / 4;
+      visualRoot.add(ear);
+
+      const wing = new THREE.Group();
+      wing.position.set(side * 0.36, 0.08, 0.06);
+      const spar = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.1, 0.08), bodyMat);
+      spar.position.set(side * 0.33, 0.12, 0.06);
+      spar.rotation.z = side * 0.22;
+      const membrane = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.04), crestMat);
+      membrane.position.set(side * 0.32, -0.02, 0.08);
+      membrane.rotation.z = side * 0.15;
+      wing.add(spar, membrane);
+      visualRoot.add(wing);
+      if (side === -1) rig.leftWing = wing;
+      else rig.rightWing = wing;
+    }
+
+    const tail = new THREE.Group();
+    tail.position.set(0, -0.06, 0.42);
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 4), crestMat);
+    fin.rotation.x = Math.PI / 2;
+    tail.add(fin);
+    visualRoot.add(tail);
+    rig.tail = tail;
+  } else if (spec.rarity === 'Legendary') {
+    // 4. LEGENDARY: Sovereign Solar Drake / Crowned Lion with spiked mane & floating 3D crown
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.78, 0.86), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.2), muzzleMat);
+    snout.position.set(0, -0.1, -0.46);
+    visualRoot.add(snout);
+    addCartoonEyes(visualRoot, -0.435, 0.1, 0.2, '#fde047');
+
+    // Spiked Solar Mane around face
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.32, 4), crestMat);
+      spike.position.set(Math.cos(ang) * 0.46, Math.sin(ang) * 0.44, -0.16);
+      spike.rotation.z = ang - Math.PI / 2;
+      visualRoot.add(spike);
+    }
+
+    // Floating 3D Crown
+    const crown = new THREE.Group();
+    crown.position.set(0, 0.66, 0);
+    const crownBandMat = new THREE.MeshStandardMaterial({
+      color: '#fbbf24',
+      emissive: '#f59e0b',
+      emissiveIntensity: 0.45,
+      metalness: 0.82,
+      roughness: 0.18,
+    });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.14, 8), crownBandMat);
+    crown.add(band);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const point = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.18, 4), crownBandMat);
+      point.position.set(Math.cos(a) * 0.2, 0.14, Math.sin(a) * 0.2);
+      crown.add(point);
+    }
+    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), crestMat);
+    jewel.position.set(0, 0.04, -0.24);
+    crown.add(jewel);
+    visualRoot.add(crown);
+    rig.floatingCrown = crown;
+
+    const tail = new THREE.Group();
+    tail.position.set(0, -0.08, 0.44);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.36), crestMat);
+    tip.position.set(0, 0.08, 0.15);
+    tip.rotation.x = 0.45;
+    tail.add(tip);
+    visualRoot.add(tail);
+    rig.tail = tail;
+  } else if (spec.rarity === 'Mythic') {
+    // 5. MYTHIC: Cosmic Astral Entity with triple crystal horns & tilted glowing halo ring
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.78), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), crestMat);
+    starCore.position.set(0, 0.25, -0.42);
+    visualRoot.add(starCore);
+    addCartoonEyes(visualRoot, -0.395, 0.04, 0.19, spec.crestColor);
+
+    // Triple crystal horns
+    for (const side of [-1, 1]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.46, 5), crestMat);
+      horn.position.set(side * 0.28, 0.56, -0.04);
+      horn.rotation.z = side * -0.34;
+      horn.rotation.x = -0.18;
+      visualRoot.add(horn);
+    }
+    const centerHorn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.36, 5), crestMat);
+    centerHorn.position.set(0, 0.54, -0.12);
+    centerHorn.rotation.x = -0.25;
+    visualRoot.add(centerHorn);
+
+    // Tilted Glowing Astral Halo Ring
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.055, 8, 28), crestMat);
+    halo.rotation.set(0.55, 0.2, 0.35);
+    visualRoot.add(halo);
+    rig.haloRing = halo;
+  } else if (spec.rarity === 'Exotic') {
+    // 6. EXOTIC: Apex Inferno Dragon with swept dragon horns, snout & dual flame wings
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 0.96), bodyMat);
+    body.castShadow = true;
+    visualRoot.add(body);
+
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.28), bodyMat);
+    snout.position.set(0, -0.1, -0.56);
+    visualRoot.add(snout);
+    for (const side of [-1, 1]) {
+      const ember = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.06), crestMat);
+      ember.position.set(side * 0.12, -0.02, -0.71);
+      visualRoot.add(ember);
+    }
+    addCartoonEyes(visualRoot, -0.485, 0.12, 0.22, '#fde047');
+
+    // Swept-back twin dragon horns & dorsal spikes
+    for (const side of [-1, 1]) {
+      const hornBase = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.58, 6), crestMat);
+      hornBase.position.set(side * 0.26, 0.54, 0.14);
+      hornBase.rotation.x = 0.75;
+      hornBase.rotation.z = side * -0.25;
+      visualRoot.add(hornBase);
+    }
+    for (let i = 0; i < 3; i++) {
+      const spine = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 4), crestMat);
+      spine.position.set(0, 0.44, -0.15 + i * 0.24);
+      spine.rotation.x = 0.3;
+      visualRoot.add(spine);
+    }
+
+    // Dual Flame Dragon Wings
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(side * 0.42, 0.14, 0.08);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.12, 0.1), bodyMat);
+      arm.position.set(side * 0.38, 0.18, 0.08);
+      arm.rotation.z = side * 0.28;
+      const flameWeb = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.48, 0.05), crestMat);
+      flameWeb.position.set(side * 0.38, 0.02, 0.1);
+      flameWeb.rotation.z = side * 0.18;
+      const spikeTip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 4), crestMat);
+      spikeTip.position.set(side * 0.78, 0.34, 0.08);
+      spikeTip.rotation.z = side * -0.9;
+      wing.add(arm, flameWeb, spikeTip);
+      visualRoot.add(wing);
+      if (side === -1) rig.leftWing = wing;
+      else rig.rightWing = wing;
+    }
+
+    const tail = new THREE.Group();
+    tail.position.set(0, -0.08, 0.5);
+    const tailStem = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.42), bodyMat);
+    tailStem.position.set(0, 0.04, 0.18);
+    const spade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 4), crestMat);
+    spade.rotation.x = Math.PI / 2;
+    spade.position.set(0, 0.04, 0.42);
+    tail.add(tailStem, spade);
+    visualRoot.add(tail);
+    rig.tail = tail;
+  } else {
+    // 7. SECRET: Spectral Phantom Core with translucent aura shell, crystal crown & 4 orbiting shards
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.64), bodyMat);
+    core.castShadow = true;
+    const auraMat = new THREE.MeshStandardMaterial({
+      color: isGolden ? '#fde047' : spec.crestColor,
+      emissive: isGolden ? '#f59e0b' : spec.crestColor,
+      emissiveIntensity: 0.45,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.1,
+    });
+    if (isRainbow) {
+      rainbowMaterials.push(auraMat);
+    }
+    const auraShell = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.86, 0.86), auraMat);
+    visualRoot.add(core, auraShell);
+    addCartoonEyes(visualRoot, -0.33, 0.06, 0.16, '#ffffff');
+
+    const crown = new THREE.Group();
+    crown.position.set(0, 0.68, 0);
+    const crownShard = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), crestMat);
+    const crownHalo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 6, 18), crestMat);
+    crownHalo.rotation.x = Math.PI / 2;
+    crown.add(crownShard, crownHalo);
+    visualRoot.add(crown);
+    rig.floatingCrown = crown;
+
+    const orbitalRing = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), crestMat);
+      shard.position.set(Math.cos(a) * 0.78, Math.sin(a * 2) * 0.14, Math.sin(a) * 0.78);
+      orbitalRing.add(shard);
+    }
+    visualRoot.add(orbitalRing);
+    rig.orbitalRing = orbitalRing;
+  }
+
+  return rig;
 }
 
 export function createRunnerRig(contactShadowTex: THREE.CanvasTexture): RunnerRig {

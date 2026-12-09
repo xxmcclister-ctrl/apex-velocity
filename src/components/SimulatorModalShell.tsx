@@ -23,7 +23,7 @@ export const SimulatorModalShell: React.FC<SimulatorModalShellProps> = ({
   footer,
   maxWidthClass = 'max-w-[520px]',
   heightClass = 'h-[min(80vh,500px)]',
-  theme = 'light',
+  theme = 'dark',
   children,
 }) => {
   useEffect(() => {
@@ -83,7 +83,7 @@ export const SimulatorModalShell: React.FC<SimulatorModalShellProps> = ({
           </div>
 
           {/* Scrollable Body */}
-          <div className="sim-scroll flex-1 overflow-y-auto pr-1 sm:pr-1.5 min-h-0">
+          <div className="sim-scroll flex-1 overflow-y-auto px-1.5 py-1 min-h-0">
             {children}
           </div>
 

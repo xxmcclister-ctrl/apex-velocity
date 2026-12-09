@@ -34,7 +34,7 @@ export const StatusModals: React.FC<StatusModalsProps> = ({
         heightClass="h-auto"
       >
         <div className="text-center pt-1 pb-2">
-          <p className="text-sm font-bold text-slate-700 mb-5">
+          <p className="text-sm font-bold text-slate-200 mb-5">
             Arena paused. Jump back in whenever you are ready!
           </p>
 
@@ -93,7 +93,7 @@ export const StatusModals: React.FC<StatusModalsProps> = ({
             <GoldTrophyIcon className="w-9 h-9" />
           </div>
 
-          <h3 className="font-display font-extrabold text-lg text-slate-900">{lastFinish.trackName}</h3>
+          <h3 className="font-display font-extrabold text-lg text-white">{lastFinish.trackName}</h3>
 
           <div className="grid grid-cols-3 gap-2.5 my-4">
             <div className="rounded-xl bg-gradient-to-b from-cyan-300 to-sky-500 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] p-2.5">
@@ -117,8 +117,8 @@ export const StatusModals: React.FC<StatusModalsProps> = ({
           </div>
 
           {bestTime !== null && (
-            <div className="text-xs font-bold text-slate-700 tabular-nums">
-              Personal Best Sprint: <strong className="text-slate-950">{bestTime.toFixed(2)}s</strong>
+            <div className="text-xs font-bold text-slate-300 tabular-nums">
+              Personal Best Sprint: <strong className="text-white">{bestTime.toFixed(2)}s</strong>
             </div>
           )}
         </div>

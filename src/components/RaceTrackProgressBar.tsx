@@ -35,9 +35,9 @@ export const RaceTrackProgressBar: React.FC<RaceTrackProgressBarProps> = ({
     >
       {/* Distance & Elapsed Timer Header */}
       <div className="flex items-center justify-center mb-1.5">
-        <div className="inline-flex items-center gap-3 rounded-xl bg-white border-[2.5px] border-slate-950 px-3 py-0.5 shadow-[0_3px_0_#090e1a] text-xs font-display font-extrabold">
-          <span className="text-slate-900 tabular-nums">{raceStuds.toLocaleString()} / 26,000 Studs</span>
-          <span className="text-blue-600 font-mono-code tabular-nums">{raceElapsed.toFixed(1)}s</span>
+        <div className="inline-flex items-center gap-3 rounded-xl bg-slate-900/95 border-[2.5px] border-slate-950 px-3 py-0.5 shadow-[0_3px_0_#090e1a] text-xs font-display font-extrabold">
+          <span className="text-slate-100 tabular-nums">{raceStuds.toLocaleString()} / 26,000 Studs</span>
+          <span className="text-sky-400 font-mono-code tabular-nums">{raceElapsed.toFixed(1)}s</span>
         </div>
       </div>
 

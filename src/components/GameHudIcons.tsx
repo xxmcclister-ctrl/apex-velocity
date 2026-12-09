@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { PetRarity } from '../map/mapBlueprint';
 
 interface IconProps {
   className?: string;
@@ -328,69 +329,216 @@ export const SortArrowIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) =>
 );
 
 export const PetCritterSprite: React.FC<{
+  rarity?: PetRarity;
+  variant?: 'normal' | 'golden' | 'rainbow';
   bodyColor?: string;
   crestColor?: string;
   speciesIndex?: number;
   silhouette?: boolean;
   className?: string;
 }> = ({
+  rarity = 'Common',
+  variant = 'normal',
   bodyColor = '#fb923c',
   crestColor = '#38bdf8',
   speciesIndex = 0,
   silhouette = false,
   className = 'w-12 h-12',
 }) => {
-  const fillBody = silhouette ? '#050811' : bodyColor;
-  const fillCrest = silhouette ? '#050811' : crestColor;
+  const uid = useId().replace(/:/g, '');
+  const rainbowGradId = `pet-rainbow-${uid}`;
+  const isGolden = !silhouette && variant === 'golden';
+  const isRainbow = !silhouette && variant === 'rainbow';
+
+  const fillBody = silhouette
+    ? '#050811'
+    : isRainbow
+      ? `url(#${rainbowGradId})`
+      : isGolden
+        ? '#fbbf24'
+        : bodyColor;
+  const fillCrest = silhouette
+    ? '#050811'
+    : isGolden
+      ? '#fef08a'
+      : isRainbow
+        ? '#38bdf8'
+        : crestColor;
   const strokeCol = '#090e1a';
-  const sp = speciesIndex % 10;
+  const hasMuzzleVariant = speciesIndex % 2 === 1;
 
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-      {/* Ears / Horns / Antlers / Wings / Legs by species */}
-      {sp === 1 && (
-        <>
-          <ellipse cx="22" cy="14" rx="5" ry="11" transform="rotate(-12 22 14)" fill={fillBody} stroke={strokeCol} strokeWidth="3" />
-          <ellipse cx="42" cy="14" rx="5" ry="11" transform="rotate(12 42 14)" fill={fillBody} stroke={strokeCol} strokeWidth="3" />
-        </>
+      {isRainbow && (
+        <defs>
+          <linearGradient id={rainbowGradId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="33%" stopColor="#fbbf24" />
+            <stop offset="66%" stopColor="#4ade80" />
+            <stop offset="100%" stopColor="#38bdf8" />
+          </linearGradient>
+        </defs>
       )}
-      {sp === 6 && (
+
+      {/* 1. COMMON: Loyal Cub / Critter Pup */}
+      {rarity === 'Common' && (
         <>
-          <path d="M22 17L15 7M18 12l-5 1M20 9l2-4" stroke={silhouette ? '#050811' : fillCrest} strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M42 17L49 7M46 12l5 1M44 9l-2-4" stroke={silhouette ? '#050811' : fillCrest} strokeWidth="3.5" strokeLinecap="round" />
-        </>
-      )}
-      {sp === 7 && (
-        <>
-          <path d="M16 32L4 22l5 14 7 2z" fill={fillBody} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
-          <path d="M48 32l12-10-5 14-7 2z" fill={fillBody} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
-        </>
-      )}
-      {sp === 8 && (
-        <>
-          <path d="M15 28L7 21M14 36L5 36M16 43L8 49" stroke={silhouette ? '#050811' : fillCrest} strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M49 28l8-7M50 36h9M48 43l8 6" stroke={silhouette ? '#050811' : fillCrest} strokeWidth="3.5" strokeLinecap="round" />
-        </>
-      )}
-      {sp === 9 && (
-        <>
-          <path d="M16 20l-6-9 10 3M48 20l6-9-10 3M32 12l-4-7h8l-4 7z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
-        </>
-      )}
-      {(sp === 0 || sp === 3 || sp === 4 || sp === 5) && (
-        <>
-          <path d="M16 21l-3-11 11 6z" fill={fillCrest} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M48 21l3-11-11 6z" fill={fillCrest} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
+          <path
+            d="M49 42c5-2 7-7 5-11"
+            stroke={fillCrest}
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <path d="M16 22l-3-11 11 6z" fill={fillBody} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M48 22l3-11-11 6z" fill={fillBody} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
+          {!silhouette && (
+            <>
+              <path d="M17 20l-1.5-5.5 5.5 3z" fill={fillCrest} />
+              <path d="M47 20l1.5-5.5-5.5 3z" fill={fillCrest} />
+            </>
+          )}
         </>
       )}
 
-      {/* Cube Body (Roblox Pet Cube style) */}
+      {/* 2. RARE: Woodland Stag with Branched Antlers & Side Ears */}
+      {rarity === 'Rare' && (
+        <>
+          <path d="M15 26l-8-3 5 8z" fill={fillBody} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
+          <path d="M49 26l8-3-5 8z" fill={fillBody} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
+          <path
+            d="M22 19L16 7M19 13l-6-1M21 11l2-5"
+            stroke={silhouette ? '#050811' : fillCrest}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M42 19L48 7M45 13l6-1M43 11l-2-5"
+            stroke={silhouette ? '#050811' : fillCrest}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+
+      {/* 3. EPIC: Nocturnal Skywing / Bat with Outstretched Wings */}
+      {rarity === 'Epic' && (
+        <>
+          <path
+            d="M16 29L3 19l3 11-3 5 7 3 6-2z"
+            fill={fillCrest}
+            stroke={strokeCol}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M48 29l13-10-3 11 3 5-7 3-6-2z"
+            fill={fillCrest}
+            stroke={strokeCol}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <path d="M17 21l-1-12 9 7z" fill={fillBody} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M47 21l1-12-9 7z" fill={fillBody} stroke={strokeCol} strokeWidth="3" strokeLinejoin="round" />
+        </>
+      )}
+
+      {/* 4. LEGENDARY: Crowned Lion / Solar Sovereign with Mane & Floating Crown */}
+      {rarity === 'Legendary' && (
+        <>
+          {/* Spiked Mane */}
+          <path
+            d="M12 24l-5 4 4 5-4 5 5 5 3 6 7-2 5 5 5-5 5 5 5-5 7 2 3-6 5-5-4-5 4-5-5-4z"
+            fill={fillCrest}
+            stroke={strokeCol}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Floating Golden Crown */}
+          <path
+            d="M21 16l2-8 5 4 4-6 4 6 5-4 2 8H21z"
+            fill={silhouette ? '#050811' : '#fbbf24'}
+            stroke={strokeCol}
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+
+      {/* 5. MYTHIC: Cosmic Astral Entity with Triple Horns & Tilted Halo */}
+      {rarity === 'Mythic' && (
+        <>
+          {/* Back half of halo */}
+          <ellipse
+            cx="32"
+            cy="34"
+            rx="27"
+            ry="9"
+            transform="rotate(-18 32 34)"
+            stroke={silhouette ? '#050811' : fillCrest}
+            strokeWidth="4"
+          />
+          {/* Triple Crystal Horns */}
+          <path d="M19 20l-5-11 9 6z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.6" strokeLinejoin="round" />
+          <path d="M45 20l5-11-9 6z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.6" strokeLinejoin="round" />
+          <path d="M32 7l-4 11h8l-4-11z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.6" strokeLinejoin="round" />
+        </>
+      )}
+
+      {/* 6. EXOTIC: Apex Inferno Dragon with Swept Horns & Flame Wings */}
+      {rarity === 'Exotic' && (
+        <>
+          <path
+            d="M15 28L3 16l4 10-4 7 6 4 6-3z"
+            fill={fillCrest}
+            stroke={strokeCol}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M49 28l12-12-4 10 4 7-6 4-6-3z"
+            fill={fillCrest}
+            stroke={strokeCol}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Swept Dragon Horns */}
+          <path d="M21 20C14 14 11 9 13 5c5 3 9 7 12 13z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
+          <path d="M43 20c7-6 10-11 8-15-5 3-9 7-12 13z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.8" strokeLinejoin="round" />
+        </>
+      )}
+
+      {/* 7. SECRET: Spectral Phantom Core with Floating Crown Shard & Orbiting Crystals */}
+      {rarity === 'Secret' && (
+        <>
+          {/* Outer Aura Ring */}
+          <rect
+            x="11"
+            y="16"
+            width="42"
+            height="38"
+            rx="10"
+            fill="none"
+            stroke={silhouette ? '#334155' : fillCrest}
+            strokeWidth="2.5"
+            strokeDasharray="5 3"
+          />
+          {/* Floating Top Crystal Crown */}
+          <path d="M32 4l4.5 6.5L32 17l-4.5-6.5L32 4z" fill={fillCrest} stroke={strokeCol} strokeWidth="2.4" />
+          {/* 4 Orbiting Diamond Shards */}
+          <path d="M8 20l3 4-3 4-3-4 3-4z" fill={fillCrest} stroke={strokeCol} strokeWidth="2" />
+          <path d="M56 20l3 4-3 4-3-4 3-4z" fill={fillCrest} stroke={strokeCol} strokeWidth="2" />
+          <path d="M8 44l3 4-3 4-3-4 3-4z" fill={fillCrest} stroke={strokeCol} strokeWidth="2" />
+          <path d="M56 44l3 4-3 4-3-4 3-4z" fill={fillCrest} stroke={strokeCol} strokeWidth="2" />
+        </>
+      )}
+
+      {/* Core Cube Pet Body */}
       <rect
-        x="14"
-        y="17"
-        width="36"
-        height="34"
-        rx={sp === 2 || sp === 9 ? 6 : 10}
+        x="15"
+        y="19"
+        width="34"
+        height="32"
+        rx={rarity === 'Exotic' || rarity === 'Secret' ? 7 : 10}
         fill={fillBody}
         stroke={strokeCol}
         strokeWidth="3.2"
@@ -398,18 +546,80 @@ export const PetCritterSprite: React.FC<{
 
       {!silhouette && (
         <>
-          {sp === 2 && (
-            <path d="M16 25l14 14M38 19l10 10" stroke={fillCrest} strokeWidth="3.2" strokeLinecap="round" />
+          {/* Subtle Rarity Face Details */}
+          {rarity === 'Common' && (
+            <rect
+              x="21"
+              y="36"
+              width="22"
+              height="11"
+              rx="5.5"
+              fill={hasMuzzleVariant ? '#fef3c7' : '#ffffff'}
+              opacity="0.9"
+            />
           )}
-          {(sp === 3 || sp === 4) && (
-            <rect x="16" y="38" width="32" height="11" rx="5" fill="#ffffff" opacity="0.88" />
+          {rarity === 'Rare' && (
+            <path d="M32 41l3.5 3.5L32 48l-3.5-3.5L32 41z" fill={fillCrest} stroke={strokeCol} strokeWidth="1.8" />
           )}
-          <circle cx="25" cy="31" r="4.6" fill="#ffffff" stroke={strokeCol} strokeWidth="2.3" />
-          <circle cx="39" cy="31" r="4.6" fill="#ffffff" stroke={strokeCol} strokeWidth="2.3" />
-          <circle cx="25.8" cy="31.5" r="2.1" fill={strokeCol} />
-          <circle cx="39.8" cy="31.5" r="2.1" fill={strokeCol} />
-          <ellipse cx="32" cy="37.5" rx="2.8" ry="1.9" fill={strokeCol} />
-          <path d="M27.5 41.5c2 2.2 7 2.2 9 0" stroke={strokeCol} strokeWidth="2.6" strokeLinecap="round" />
+          {rarity === 'Epic' && (
+            <path d="M19 25l8 3M45 25l-8 3" stroke={fillCrest} strokeWidth="3" strokeLinecap="round" />
+          )}
+          {rarity === 'Mythic' && (
+            <path d="M32 21l2.8 3.2L32 27.4l-2.8-3.2L32 21z" fill={fillCrest} stroke={strokeCol} strokeWidth="1.6" />
+          )}
+          {rarity === 'Exotic' && (
+            <path d="M18 25l9 3.5M46 25l-9 3.5" stroke="#fde047" strokeWidth="3" strokeLinecap="round" />
+          )}
+
+          {/* Expressive Cartoon Eyes */}
+          <circle
+            cx="25"
+            cy="32"
+            r="4.5"
+            fill={rarity === 'Secret' ? '#fef08a' : '#ffffff'}
+            stroke={strokeCol}
+            strokeWidth="2.2"
+          />
+          <circle
+            cx="39"
+            cy="32"
+            r="4.5"
+            fill={rarity === 'Secret' ? '#fef08a' : '#ffffff'}
+            stroke={strokeCol}
+            strokeWidth="2.2"
+          />
+          <circle
+            cx="25.6"
+            cy="32.4"
+            r="2"
+            fill={rarity === 'Exotic' ? '#b91c1c' : strokeCol}
+          />
+          <circle
+            cx="39.6"
+            cy="32.4"
+            r="2"
+            fill={rarity === 'Exotic' ? '#b91c1c' : strokeCol}
+          />
+          <circle cx="24" cy="30.5" r="1.2" fill="#ffffff" />
+          <circle cx="38" cy="30.5" r="1.2" fill="#ffffff" />
+
+          {/* Nose & Mouth */}
+          <ellipse cx="32" cy="38" rx="2.6" ry="1.8" fill={strokeCol} />
+          {rarity === 'Exotic' || rarity === 'Epic' ? (
+            <path d="M26 42l3 2 3-2 3 2 3-2" stroke={strokeCol} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <path d="M27.5 41.8c2 2.2 7 2.2 9 0" stroke={strokeCol} strokeWidth="2.5" strokeLinecap="round" />
+          )}
+
+          {/* Golden / Rainbow Sparkle */}
+          {(isGolden || isRainbow) && (
+            <path
+              d="M52 12l1.5 3.5 3.5 1.5-3.5 1.5L52 22l-1.5-3.5L47 17l3.5-1.5L52 12z"
+              fill="#ffffff"
+              stroke={strokeCol}
+              strokeWidth="1.4"
+            />
+          )}
         </>
       )}
     </svg>

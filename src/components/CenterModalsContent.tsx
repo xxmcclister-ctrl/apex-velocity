@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Lock, Plus, Search } from 'lucide-react';
 import {
-  EGG_STATIONS,
   GAMEPASS_CATALOG,
   GamepassItem,
   PARTNER_STATIONS,
@@ -21,7 +20,6 @@ import {
   CloverLuckIcon,
   CrownVipIcon,
   DoubleWinsTrophyIcon,
-  EggHatchIcon,
   FastHatchEggIcon,
   GoldTrophyIcon,
   IndexBookIcon,
@@ -52,7 +50,6 @@ interface CenterModalsContentProps {
   onToggleAutoRace: () => void;
   onToggleAutoTrain: () => void;
   onSelectShoe: (id: string) => void;
-  onHatchEgg: (id: string) => void;
   onToggleEquipPet: (petId: string) => void;
   onEquipBestPets: () => void;
   onUnequipAllPets: () => void;
@@ -125,7 +122,6 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
   onToggleAutoRace,
   onToggleAutoTrain,
   onSelectShoe,
-  onHatchEgg,
   onToggleEquipPet,
   onEquipBestPets,
   onUnequipAllPets,
@@ -230,7 +226,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           onClose();
         }}
         headerControls={
-          <div className="flex items-center gap-1.5 rounded-full bg-slate-100 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 sm:px-3.5 py-1">
+          <div className="flex items-center gap-1.5 rounded-full bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 sm:px-3.5 py-1">
             <IndexBookIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
             <span className="font-display font-extrabold text-xs sm:text-base text-fuchsia-400 hud-text-stroke-sm tabular-nums whitespace-nowrap">
               {discoveredCount}/{totalVariants} Discovered
@@ -244,7 +240,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
       >
         <div className="flex h-full min-h-0 pt-1">
           {/* Left Rarity Tabs */}
-          <div className="sim-scroll w-[34%] sm:w-[31%] shrink-0 overflow-y-auto pr-2 flex flex-col gap-1.5">
+          <div className="sim-scroll w-[34%] sm:w-[31%] shrink-0 overflow-y-auto pl-1 pr-2 py-1 flex flex-col gap-1.5">
             {PET_RARITIES.map((rarity) => {
               const active = selectedRarity === rarity;
               return (
@@ -268,7 +264,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           <div className="w-[3.5px] bg-slate-950 rounded-full shrink-0 my-0.5" />
 
           {/* Right Pet Discovery Grid */}
-          <div className="sim-scroll flex-1 overflow-y-auto pl-2.5 pr-1">
+          <div className="sim-scroll flex-1 overflow-y-auto pl-2.5 pr-1 py-1">
             <div className="grid grid-cols-3 gap-2 pb-1">
               {rarityPets.map((entry) => {
                 const discoveredVars = hud.discoveredPetVariants[entry.id] || [];
@@ -285,6 +281,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                     className="relative aspect-square rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] bg-gradient-to-b from-sky-400 to-blue-600 flex flex-col items-center justify-center p-1 overflow-hidden"
                   >
                     <PetCritterSprite
+                      rarity={entry.rarity}
                       bodyColor={entry.bodyColor}
                       crestColor={entry.crestColor}
                       speciesIndex={entry.speciesIndex}
@@ -322,7 +319,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         }}
         footer={
           <>
-            <div className="inline-flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
               <ShopBasketIcon className="w-5 h-5" />
               <span>
                 {hud.ownedGamepassIds.length}/{GAMEPASS_CATALOG.length} Gamepasses
@@ -375,7 +372,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                   className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl border-[2.5px] border-slate-950 px-3 py-1 font-display font-extrabold text-xs sm:text-sm tabular-nums shadow-[0_2px_0_#090e1a] ${
                     owned
                       ? 'bg-lime-500 text-white hud-text-stroke-sm'
-                      : 'bg-white text-emerald-500 hud-text-stroke-sm'
+                      : 'bg-slate-900 text-emerald-400 hud-text-stroke-sm'
                   }`}
                 >
                   {owned ? (
@@ -436,7 +433,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
               <TrashBinIcon className="w-5 h-5" />
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2 py-1">
+            <div className="hidden sm:flex items-center gap-2 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2 py-1">
               <div className="flex items-center gap-1">
                 <PawSlotIcon className="w-5 h-5" />
                 <span className="font-display font-extrabold text-sm text-white hud-text-stroke-sm tabular-nums">
@@ -453,7 +450,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                 </button>
               </div>
 
-              <div className="w-[2px] h-5 bg-slate-200" />
+              <div className="w-[2px] h-5 bg-slate-700" />
 
               <div className="flex items-center gap-1">
                 <BoxStorageIcon className="w-5 h-5" />
@@ -508,7 +505,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         }
       >
         <div className="space-y-3 pt-1 pb-2">
-          <div className="flex sm:hidden items-center justify-between gap-2 rounded-xl bg-white border-[2.5px] border-slate-950 px-2.5 py-1.5">
+          <div className="flex sm:hidden items-center justify-between gap-2 rounded-xl bg-slate-900 border-[2.5px] border-slate-950 px-2.5 py-1.5">
             <div className="flex items-center gap-1.5">
               <PawSlotIcon className="w-4 h-4" />
               <span className="font-display font-extrabold text-xs text-white hud-text-stroke-sm tabular-nums">
@@ -540,7 +537,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           </div>
 
           {petMode !== 'equip' && (
-            <div className="rounded-xl bg-amber-100 border-2 border-slate-950 px-3 py-1.5 text-xs font-bold text-slate-900 flex items-center justify-between">
+            <div className="rounded-xl bg-slate-800 border-2 border-slate-950 px-3 py-1.5 text-xs font-bold text-amber-200 flex items-center justify-between">
               <span>
                 {petMode === 'lock'
                   ? 'Lock Mode: Click any pet card to protect or unprotect it.'
@@ -557,7 +554,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           )}
 
           {filteredPets.length > 0 ? (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 p-0.5">
               {filteredPets.map((pet) => (
                 <button
                   key={pet.id}
@@ -583,6 +580,8 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                     </span>
                   )}
                   <PetCritterSprite
+                    rarity={pet.rarity ?? PET_CATALOG.find((c) => c.id === pet.catalogId)?.rarity ?? 'Common'}
+                    variant={pet.variant}
                     bodyColor={pet.bodyColor}
                     crestColor={pet.crestColor}
                     speciesIndex={pet.speciesIndex}
@@ -595,46 +594,17 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
               ))}
             </div>
           ) : (
-            <div className="rounded-xl bg-slate-100/90 border-2 border-slate-950/20 px-4 py-6 text-center">
-              <p className="font-display font-extrabold text-base sm:text-lg text-slate-800">
+            <div className="rounded-xl bg-slate-800/90 border-2 border-slate-950 px-4 py-6 text-center">
+              <p className="font-display font-extrabold text-base sm:text-lg text-white">
                 {hud.ownedPets.length === 0 ? 'No Pets Hatched Yet!' : 'No Pets Match Your Search'}
               </p>
-              <p className="text-xs font-semibold text-slate-600 mt-1">
+              <p className="text-xs font-semibold text-slate-300 mt-1">
                 {hud.ownedPets.length === 0
-                  ? 'Earn Wins on the 26,000-Stud Track, then hatch an Egg below!'
+                  ? 'Earn Wins on the 26,000-Stud Track, then hatch an Egg in the hub!'
                   : 'Try another pet name or clear the search box.'}
               </p>
             </div>
           )}
-
-          {/* Quick Hatch Egg Strip */}
-          <div className="pt-2 border-t-2 border-slate-200/90">
-            <div className="text-[11px] font-display font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">
-              Hatch New Pets ({hud.wins.toLocaleString()} Wins Available · Active Pet Boost x{hud.petBonusMultiplier.toFixed(1)})
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {EGG_STATIONS.map((egg) => (
-                <button
-                  key={egg.id}
-                  type="button"
-                  onClick={() => onHatchEgg(egg.id)}
-                  className={`flex items-center justify-between rounded-xl border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-2 cursor-pointer transition-transform hover:brightness-105 active:translate-y-0.5 ${
-                    egg.id === 'egg-golden'
-                      ? 'bg-gradient-to-r from-amber-300 to-yellow-500'
-                      : 'bg-gradient-to-r from-cyan-300 to-sky-500'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2 font-display font-extrabold text-sm text-white hud-text-stroke-sm">
-                    <EggHatchIcon className="w-7 h-7 shrink-0" />
-                    {egg.name}
-                  </span>
-                  <span className="font-display font-extrabold text-xs sm:text-sm text-amber-200 hud-text-stroke-sm tabular-nums">
-                    {egg.winCost}W · +{Math.round(egg.petBonusMph * 100)}%
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </SimulatorModalShell>
     );
@@ -651,7 +621,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           onClose();
         }}
         headerControls={
-          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
+          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
             <TreadmillBeltIcon className="w-5 h-5" />
             <span className="font-display font-extrabold text-sm text-sky-400 hud-text-stroke-sm tabular-nums">
               {hud.mph.toLocaleString()} MPH
@@ -734,7 +704,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           onClose();
         }}
         headerControls={
-          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
+          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
             <GoldTrophyIcon className="w-5 h-5" />
             <span className="font-display font-extrabold text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
               {hud.wins.toLocaleString()} Wins
@@ -817,7 +787,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
           onClose();
         }}
         headerControls={
-          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
+          <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
             <AllyRunnerIcon className="w-5 h-5" />
             <span className="font-display font-extrabold text-sm text-rose-400 hud-text-stroke-sm tabular-nums">
               {hud.partnerCount} Partners · x{hud.partnerBonusMultiplier.toFixed(1)}
@@ -826,7 +796,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         }
         footer={
           <>
-            <div className="rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1.5 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
+            <div className="rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-3 py-1.5 font-display font-extrabold text-xs sm:text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
               Wins: {hud.wins.toLocaleString()}
             </div>
             {SearchInputPill}
@@ -862,7 +832,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
                   <div className="font-display font-extrabold text-sm sm:text-base text-white hud-text-stroke-sm">
                     {partner.name}
                   </div>
-                  <div className="font-display font-bold text-[11px] text-slate-900 bg-white/90 rounded-md px-2 py-0.5 inline-block mt-1">
+                  <div className="font-display font-bold text-[11px] text-slate-100 bg-slate-900/90 rounded-md px-2 py-0.5 inline-block mt-1">
                     x{partner.bonusMultiplier} Treadmill Gain
                   </div>
                 </div>
@@ -889,7 +859,7 @@ export const CenterModalsContent: React.FC<CenterModalsContentProps> = ({
         onClose();
       }}
       headerControls={
-        <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
+        <div className="hidden sm:flex items-center gap-1.5 rounded-xl bg-slate-900 border-[3px] border-slate-950 shadow-[0_3px_0_#090e1a] px-2.5 py-1">
           <GoldTrophyIcon className="w-5 h-5" />
           <span className="font-display font-extrabold text-sm text-amber-400 hud-text-stroke-sm tabular-nums">
             +{totalLapWins}W / 26,000 Studs
